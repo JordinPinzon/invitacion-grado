@@ -1,7 +1,7 @@
 import { CONFIG, horaTexto } from './config.js'
 
 // Engranaje SVG reutilizable
-function Gear({ x, y, r, teeth = 12, color, hole = '#0a1a33', spin = 'cw', dur = 30 }) {
+export function Gear({ x, y, r, teeth = 12, color, hole = '#0a1a33', spin = 'cw', dur = 30 }) {
   const pts = []
   const n = teeth * 4
   for (let i = 0; i < n; i++) {

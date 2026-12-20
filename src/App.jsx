@@ -4,7 +4,7 @@ import { useNow, useReveal, useCountUp, reducedMotion } from './hooks.js'
 import { CapArt, LogoMark, Icon } from './Art.jsx'
 import Admin from './Admin.jsx'
 import { CardOnly } from './Tarjeta.jsx'
-import { lanzarConfeti, estadoFiesta, Instalando, Clima } from './Extras.jsx'
+import { lanzarConfeti, estadoFiesta, Engranajes, Clima } from './Extras.jsx'
 
 const PERSONAS = (() => { try { return Math.min(30, Math.max(1, parseInt(new URLSearchParams(location.search).get('n'), 10) || 1)) } catch { return 1 } })()
 const GRUPO = (() => { try { return new URLSearchParams(location.search).get('g') || '' } catch { return '' } })()
@@ -332,7 +332,7 @@ function Marquee() {
       </div>
       <p className="date-hint">Psst… toca el 26 🎉</p>
       <div className="date-extras">
-        <Instalando now={now} />
+        <Engranajes now={now} />
         <Clima />
       </div>
     </section>

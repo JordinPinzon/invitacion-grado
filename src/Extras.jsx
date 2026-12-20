@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CONFIG, fechaFiesta } from './config.js'
 import { reducedMotion } from './hooks.js'
+import { Gear } from './Tarjeta.jsx'
 
 /* ---------- Confeti ---------- */
 const COLORES = ['#ffd27a', '#e0a93a', '#5aaefc', '#9fd4ff', '#ffffff', '#1b56a6']
@@ -124,6 +125,87 @@ export function Clima() {
           <p className="clima-dato">{estado === 'cargando' ? 'Consultando el pronóstico…' : 'El pronóstico exacto aparece unos días antes.'}</p>
         )}
         <p className="clima-tip">{consejo}</p>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Engranajes que se arman día a día ---------- */
+const PIEZAS = [[36, 58, 28], [74, 40, 18], [108, 58, 24], [142, 44, 16], [176, 62, 26], [212, 44, 18], [250, 62, 28]]
+const TITULO = 'INGENIERO EN SISTEMAS'
+export function Engranajes({ now }) {
+  const fin = fechaFiesta()
+  const pct = Math.min(100, Math.max(0, ((now - INICIO_BARRA) / (fin - INICIO_BARRA)) * 100))
+  const listo = pct >= 100
+  const avance = (pct / 100) * PIEZAS.length
+  const puestas = Math.floor(avance)
+  const letras = Math.round((pct / 100) * TITULO.replace(/ /g, '').length)
+  let k = 0
+  return (
+    <div className={listo ? 'armado listo' : 'armado'} role="group" aria-label={`Título armado al ${Math.floor(pct)} por ciento`}>
+      <p className="armado-tit">{listo ? '¡Título completo!' : 'Armando el título…'}</p>
+      <svg viewBox="0 0 290 100" className="armado-svg" aria-hidden="true">
+        {PIEZAS.map(([x, y, r], i) => {
+          const oro = i % 2 === 0
+          const color = oro ? '#e0a93a' : '#3b82d6'
+          if (i < puestas || listo) {
+            return <g key={i} className="pieza puesta"><Gear x={x} y={y} r={r} teeth={Math.round(r / 2.4)} color={color} spin={i % 2 ? 'ccw' : 'cw'} dur={r * 0.45} /></g>
+          }
+          if (i === puestas) {
+            const f = avance - puestas
+            return (
+              <g key={i}>
+                <circle cx={x} cy={y} r={r} fill="none" stroke="#5aaefc" strokeWidth="1.2" strokeDasharray="3 4" opacity=".5" />
+                <g className="pieza llegando" style={{ opacity: 0.25 + f * 0.6, transform: `translate(${(1 - f) * 14}px, ${-(1 - f) * 26}px)` }}>
+                  <Gear x={x} y={y} r={r} teeth={Math.round(r / 2.4)} color={color} spin="cw" dur={r * 0.9} />
+                </g>
+              </g>
+            )
+          }
+          return <circle key={i} cx={x} cy={y} r={r} fill="none" stroke="#5aaefc" strokeWidth="1.2" strokeDasharray="3 4" opacity=".35" />
+        })}
+      </svg>
+      <p className="armado-letras" aria-label={TITULO}>
+        {TITULO.split('').map((ch, i) => ch === ' ' ? <span key={i} className="esp"> </span> : <span key={i} className={k++ < letras ? 'on' : ''}>{ch}</span>)}
+      </p>
+      <div className="armado-meta">
+        <span>{listo ? 'Todas las piezas en su lugar' : `${puestas} de ${PIEZAS.length} engranajes en su lugar`}</span>
+        <b>{pct.toFixed(listo ? 0 : 2)} %</b>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Copa de brindis que se llena ---------- */
+export function Brindis({ now }) {
+  const fin = fechaFiesta()
+  const pct = Math.min(100, Math.max(0, ((now - INICIO_BARRA) / (fin - INICIO_BARRA)) * 100))
+  const llena = pct >= 100
+  // Interior de la copa: de y=18 (borde) a y=92 (fondo)
+  const top = 92 - (74 * pct) / 100
+  const burbujas = [[38, 0], [50, 1.1], [60, 0.5], [45, 1.7], [56, 2.3], [42, 2.9]]
+  return (
+    <div className={llena ? 'brindis llena' : 'brindis'} role="group" aria-label={`La copa del brindis está al ${Math.floor(pct)} por ciento`}>
+      <svg viewBox="0 0 100 170" className="copa" aria-hidden="true">
+        <defs>
+          <clipPath id="copa-int"><path d="M22 18 H78 L72 70 Q66 92 50 94 Q34 92 28 70 Z" /></clipPath>
+          <linearGradient id="champ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe7a3" /><stop offset="1" stopColor="#e0a93a" /></linearGradient>
+        </defs>
+        <g clipPath="url(#copa-int)">
+          <rect x="0" y={top} width="100" height="100" fill="url(#champ)" />
+          <path d={`M0 ${top} Q25 ${top - 3} 50 ${top} T100 ${top} V${top + 4} H0Z`} fill="#fff5d6" opacity=".7" className="espuma" />
+          {pct > 3 && burbujas.map(([x, d], i) => (
+            <circle key={i} cx={x} cy="90" r={1.4 + (i % 3) * 0.6} fill="#fff" opacity=".8" className="burbuja" style={{ animationDelay: `${d}s`, '--alto': `${Math.max(6, 90 - top)}px` }} />
+          ))}
+        </g>
+        <path d="M22 18 H78 L72 70 Q66 92 50 94 Q34 92 28 70 Z" fill="rgba(219,234,254,.08)" stroke="#dbeafe" strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M30 24 L27 52" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".45" />
+        <path d="M50 94 V150 M32 154 Q50 146 68 154" stroke="#dbeafe" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+      </svg>
+      <div className="brindis-txt">
+        <p className="brindis-tit">{llena ? '¡Salud! La copa está llena' : 'Llenando la copa para el brindis…'}</p>
+        <p className="brindis-pct"><b>{pct.toFixed(llena ? 0 : 2)} %</b></p>
+        <p className="brindis-sub">{llena ? 'Hoy brindamos juntos por este título 🥂' : 'Cada día se llena un poco más. El 26 a las 7 p. m. estará lista para brindar contigo.'}</p>
       </div>
     </div>
   )
