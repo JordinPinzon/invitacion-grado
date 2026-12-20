@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CONFIG, horaTexto, fechaFiesta } from './config.js'
 import { useNow, useReveal, useCountUp, reducedMotion } from './hooks.js'
 import { CapArt, LogoMark, Icon } from './Art.jsx'
+import Admin from './Admin.jsx'
 
 const INVITADO = (() => { try { return (new URLSearchParams(location.search).get('para') || '').trim().slice(0, 40) } catch { return '' } })()
 // Nombre del invitado que aparece letra por letra, con brillo
-function AnimName({ name }) {
+export function AnimName({ name }) {
   return (
     <span className="guest-name" aria-label={name + ','}>
       {[...(name + ',')].map((ch, i) => (
@@ -14,15 +15,14 @@ function AnimName({ name }) {
     </span>
   )
 }
-const Marca = () => <span>Ing. de <b>Sistemas</b></span>
+export const Marca = () => <span>Ing. de <b>Sistemas</b></span>
 
 const SECCIONES = [
   ['inicio', 'Inicio', Icon.cap],
   ['cuenta', 'Cuenta regresiva', Icon.clock],
   ['detalles', 'Detalles', Icon.calendar],
-  ['invitar', 'Crear invitación', Icon.user],
 ]
-const SECC = INVITADO ? SECCIONES.filter((x) => x[0] !== 'invitar') : SECCIONES
+const SECC = SECCIONES
 
 /* ---------- Intro: línea que vuela y revela el nombre ---------- */
 function Intro({ onDone }) {
@@ -124,13 +124,13 @@ function Nav({ view, setView }) {
 }
 
 /* ---------- Hero en carrusel ---------- */
-const SLIDES = [
+const BASE_SLIDES = [
   { eyebrow: 'Ingeniería de Sistemas', a: 'Lo logré: ya soy ', b: 'ingeniero de sistemas', p: 'Me haría muy feliz que me acompañes a celebrar mi grado. Tu presencia es muy importante para mí y no me imagino esta noche sin ti. Ven a compartir conmigo este momento tan especial, a brindar juntos y a celebrar este logro como se merece. ¡Te espero!', cta: ['Ver detalles', '#detalles'] },
   { eyebrow: 'Estás invitado', a: 'Quiero celebrarlo ', b: 'contigo', p: 'Una noche para compartir en familia y entre amigos, con buena compañía y muchos recuerdos. Me encantaría que estés ahí.', cta: ['Ver la cuenta regresiva', '#cuenta'] },
   { eyebrow: 'Fecha del evento', a: 'Sábado ', b: '26 de diciembre', p: () => `${horaTexto()} · ${CONFIG.lugar}. Guarda la fecha en tu calendario para no olvidarla.`, cta: ['Agregar al calendario', 'cal'] },
   { eyebrow: 'Ubicación', a: 'Nos vemos en ', b: () => CONFIG.lugar.replace(/^Mi /, 'mi '), p: 'Toca el botón y abre la ubicación exacta en Google Maps para llegar sin perderte.', cta: ['Cómo llegar', 'mapa'] },
 ]
-if (INVITADO) SLIDES.unshift({ eyebrow: 'Invitación especial', a: '', b: '', name: INVITADO, p: `Tú eres una de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es solo para ti.`, cta: ['Ver detalles', '#detalles'] })
+const slidesPara = (guest) => guest ? [{ eyebrow: 'Invitación especial', a: '', b: '', name: guest, p: `Tú eres una de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es solo para ti.`, cta: ['Ver detalles', '#detalles'] }, ...BASE_SLIDES] : BASE_SLIDES
 const DUR = 6500
 
 function calendarUrl() {
@@ -144,7 +144,8 @@ function calendarUrl() {
     + '&location=' + encodeURIComponent(CONFIG.mapa || CONFIG.lugar)
 }
 
-function Hero() {
+function Hero({ guest, go: goView }) {
+  const SLIDES = slidesPara(guest)
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const [tick, setTick] = useState(0)
@@ -160,7 +161,7 @@ function Hero() {
       onKeyDown={(e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1) }}>
       <div className="hero-grid">
         <div className="hero-copy" key={i} aria-live="polite">
-          {INVITADO && <p className="greet-chip">Hola, {INVITADO}</p>}
+          {guest && <p className="greet-chip">Hola, {guest}</p>}
           <p className="eyebrow">{s.eyebrow}</p>
           {s.name
             ? <h1 className="guest-title"><AnimName name={s.name} /> te invito a <span className="hl">mi grado</span></h1>
@@ -168,7 +169,7 @@ function Hero() {
           <p className="lead">{typeof s.p === 'function' ? s.p() : s.p}</p>
           {s.cta[1] === 'cal' || s.cta[1] === 'mapa'
             ? <a className="link-arrow" href={s.cta[1] === 'cal' ? calendarUrl() : CONFIG.mapa} target="_blank" rel="noopener">{s.cta[0]} <span>→</span></a>
-            : <a className="link-arrow" href={s.cta[1]}>{s.cta[0]} <span>→</span></a>}
+            : <a className="link-arrow" href={s.cta[1]} onClick={(e) => { if (goView) { e.preventDefault(); goView(s.cta[1].slice(1)) } }}>{s.cta[0]} <span>→</span></a>}
           <ul className="bullets">
             <li>{CONFIG.fechaTexto}</li>
             <li>{horaTexto()}</li>
@@ -290,83 +291,6 @@ function Details() {
   )
 }
 
-/* ---------- Crear invitación personalizada ---------- */
-const enlacePara = (nombre) => CONFIG.urlSitio + '?para=' + encodeURIComponent(nombre.trim())
-const mensajePara = (nombre) =>
-  `¡Hola ${nombre.trim()}! Te invito a celebrar mi grado como ${CONFIG.titulo} el ${CONFIG.fechaTexto.toLowerCase()} a las ${(CONFIG.hora || 'hora por confirmar').replace(/\.$/, '')}. Aquí está tu invitación: ${enlacePara(nombre)}`
-
-function leerLista() { try { return JSON.parse(localStorage.getItem('invitados') || '[]') } catch { return [] } }
-function guardarLista(l) { try { localStorage.setItem('invitados', JSON.stringify(l)) } catch { /* */ } }
-
-function CopyBtn({ text, label = 'Copiar enlace', className = 'btn ghost' }) {
-  const [ok, setOk] = useState(false)
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1800) } catch { /* sin portapapeles */ }
-  }
-  return <button type="button" className={className} onClick={copy}>{ok ? <Icon.check /> : <Icon.copy />} {ok ? 'Copiado' : label}</button>
-}
-
-function Invitar() {
-  const [nombre, setNombre] = useState('')
-  const [lista, setLista] = useState(leerLista)
-  const n = nombre.trim()
-  const agregar = () => {
-    if (!n) return
-    const nueva = [{ nombre: n, fecha: new Date().toLocaleDateString('es') }, ...lista.filter((x) => x.nombre.toLowerCase() !== n.toLowerCase())]
-    setLista(nueva); guardarLista(nueva)
-  }
-  const quitar = (nom) => { const nueva = lista.filter((x) => x.nombre !== nom); setLista(nueva); guardarLista(nueva) }
-  return (
-    <section id="invitar" className="section">
-      <div className="wrap">
-        <div className="split reveal">
-          <div>
-            <p className="eyebrow">Crear invitación</p>
-            <h2>Una invitación <span className="hl">para cada persona.</span></h2>
-          </div>
-          <p className="lead">Escribe el nombre de quien vas a invitar. La página lo saludará por su nombre y te doy el enlace listo para enviar.</p>
-        </div>
-        <div className="rsvp reveal">
-          <form className="rsvp-form" onSubmit={(e) => { e.preventDefault(); agregar() }}>
-            <label htmlFor="inv-nombre">Nombre del invitado</label>
-            <input id="inv-nombre" type="text" autoComplete="off" placeholder="Ej. María" value={nombre} onChange={(e) => setNombre(e.target.value)} />
-            <p className="hint">Así lo verá tu invitado al abrir el enlace:</p>
-            <div className="greet-prev">
-              <span className="greet-chip">Invitación especial</span>
-              <p><AnimName name={n || 'María'} key={n} /> te invito a <span className="hl">mi grado</span></p>
-            </div>
-          </form>
-          <div className="rsvp-preview">
-            <p className="eyebrow">Enlace personalizado</p>
-            <div className="linkbox">{n ? enlacePara(n) : 'Escribe un nombre para generar el enlace'}</div>
-            <div className="bubble">{n ? mensajePara(n) : 'Aquí verás el mensaje listo para enviar.'}</div>
-            <div className="actions">
-              <a className={`btn wa ${n ? '' : 'disabled'}`} aria-disabled={!n} href={n ? `https://wa.me/?text=${encodeURIComponent(mensajePara(n))}` : undefined} target="_blank" rel="noopener" onClick={agregar}><Icon.whatsapp /> Enviar por WhatsApp</a>
-              {n && <CopyBtn text={enlacePara(n)} />}
-              {n && <CopyBtn text={mensajePara(n)} label="Copiar mensaje" />}
-            </div>
-          </div>
-        </div>
-        {lista.length > 0 && (
-          <div className="inv-list reveal shown">
-            <p className="eyebrow">Invitaciones creadas en este dispositivo · {lista.length}</p>
-            <ul>
-              {lista.map((x) => (
-                <li key={x.nombre}>
-                  <span className="who"><b>{x.nombre}</b><small>{x.fecha}</small></span>
-                  <a className="mini" href={`https://wa.me/?text=${encodeURIComponent(mensajePara(x.nombre))}`} target="_blank" rel="noopener" aria-label={`Enviar a ${x.nombre} por WhatsApp`}><Icon.whatsapp /></a>
-                  <CopyBtn text={enlacePara(x.nombre)} label="Enlace" className="mini" />
-                  <button className="mini" onClick={() => quitar(x.nombre)} aria-label={`Quitar a ${x.nombre}`}><Icon.close /></button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    </section>
-  )
-}
-
 function Footer() {
   return (
     <footer className="footer">
@@ -392,37 +316,49 @@ function NextBar({ view, setView }) {
 const VISTAS = SECC.map((x) => x[0])
 const vistaDeHash = () => (VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio')
 
-export default function App() {
+// La invitación que recibe cada persona. "embedded" = vista previa dentro del administrador
+export function Invitation({ guest, embedded = false }) {
   const [intro, setIntro] = useState(() => {
+    if (embedded) return false
     try { return sessionStorage.getItem('intro-vista') !== '1' && !location.hash } catch { return true }
   })
   const done = useMemo(() => () => { setIntro(false); try { sessionStorage.setItem('intro-vista', '1') } catch { /* */ } }, [])
-  const [view, setViewState] = useState(vistaDeHash)
+  const [view, setViewState] = useState(() => (embedded ? 'inicio' : vistaDeHash()))
   const setView = (v) => {
-    if (location.hash.slice(1) !== v) history.pushState(null, '', '#' + v)
+    if (!embedded && location.hash.slice(1) !== v) history.pushState(null, '', location.search + '#' + v)
     setViewState(v)
     window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })
   }
   useEffect(() => {
+    if (embedded) return
     const f = () => { setViewState(vistaDeHash()); window.scrollTo({ top: 0 }) }
     addEventListener('hashchange', f); addEventListener('popstate', f)
     return () => { removeEventListener('hashchange', f); removeEventListener('popstate', f) }
-  }, [])
-  useReveal(view)
+  }, [embedded])
+  useReveal(view + guest)
+  return (
+    <div className={embedded ? 'inv embedded' : 'inv'}>
+      {intro && <Intro onDone={done} />}
+      <Nav view={view} setView={setView} />
+      <main className="view" key={view + guest}>
+        {view === 'inicio' && <Hero guest={guest} go={setView} />}
+        {view === 'cuenta' && <Countdown />}
+        {view === 'detalles' && <Details />}
+      </main>
+      <NextBar view={view} setView={setView} />
+      <Footer />
+    </div>
+  )
+}
+
+const ES_ADMIN = (() => { try { return new URLSearchParams(location.search).has('admin') || location.hash === '#admin' } catch { return false } })()
+
+export default function App() {
   return (
     <>
       <Stars />
       <div className="glow" aria-hidden="true" />
-      {intro && <Intro onDone={done} />}
-      <Nav view={view} setView={setView} />
-      <main className="view" key={view}>
-        {view === 'inicio' && <Hero />}
-        {view === 'cuenta' && <Countdown />}
-        {view === 'detalles' && <Details />}
-        {view === 'invitar' && <Invitar />}
-      </main>
-      <NextBar view={view} setView={setView} />
-      <Footer />
+      {ES_ADMIN ? <Admin /> : <Invitation guest={INVITADO} />}
     </>
   )
 }
