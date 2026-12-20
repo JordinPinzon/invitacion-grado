@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CONFIG, horaTexto, fechaFiesta } from './config.js'
-import { useNow, useReveal, useActiveSection, useCountUp, reducedMotion } from './hooks.js'
+import { useNow, useReveal, useCountUp, reducedMotion } from './hooks.js'
 import { CapArt, LogoMark, Icon } from './Art.jsx'
 
 const SECCIONES = [
-  ['inicio', 'Inicio'],
-  ['cuenta', 'Cuenta regresiva'],
-  ['detalles', 'Detalles'],
-  ['confirmar', 'Confirmar'],
+  ['inicio', 'Inicio', Icon.cap],
+  ['cuenta', 'Cuenta regresiva', Icon.clock],
+  ['detalles', 'Detalles', Icon.calendar],
+  ['confirmar', 'Confirmar', Icon.check],
 ]
 
 /* ---------- Intro: línea que vuela y revela el nombre ---------- */
@@ -75,32 +75,36 @@ function Stars() {
   return <canvas className="stars" ref={ref} aria-hidden="true" />
 }
 
-/* ---------- Menú ---------- */
-function Nav() {
-  const ids = useMemo(() => SECCIONES.map((s) => s[0]), [])
-  const active = useActiveSection(ids)
-  const [open, setOpen] = useState(false)
+/* ---------- Menú con botones ---------- */
+function Nav({ view, setView }) {
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const f = () => setScrolled(scrollY > 20)
     f(); addEventListener('scroll', f, { passive: true })
     return () => removeEventListener('scroll', f)
   }, [])
+  const btns = useRef([])
+  const key = (e, n) => {
+    const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+    if (!k) return
+    e.preventDefault()
+    const nx = (n + k + SECCIONES.length) % SECCIONES.length
+    setView(SECCIONES[nx][0]); btns.current[nx]?.focus()
+  }
   return (
-    <header className={`nav ${scrolled ? 'scrolled' : ''} ${open ? 'open' : ''}`}>
-      <a href="#inicio" className="brand" onClick={() => setOpen(false)}>
+    <header className={`nav ${scrolled ? 'scrolled' : ''}`}>
+      <button className="brand" onClick={() => setView('inicio')} aria-label="Ir al inicio">
         <LogoMark size={40} />
         <span>{CONFIG.nombre}<b>.ing</b></span>
-      </a>
-      <nav aria-label="Secciones">
-        {SECCIONES.map(([id, label]) => (
-          <a key={id} href={`#${id}`} className={active === id ? 'active' : ''} aria-current={active === id ? 'true' : undefined} onClick={() => setOpen(false)}>{label}</a>
-        ))}
-      </nav>
-      <a href="#confirmar" className="btn primary nav-cta" onClick={() => setOpen(false)}>Confirmar asistencia</a>
-      <button className="menu-btn" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? <Icon.close /> : <Icon.menu />}
       </button>
+      <div className="nav-btns" role="tablist" aria-label="Secciones">
+        {SECCIONES.map(([id, label, Ico], n) => (
+          <button key={id} ref={(el) => (btns.current[n] = el)} role="tab" aria-selected={view === id} tabIndex={view === id ? 0 : -1}
+            className={view === id ? 'active' : ''} onClick={() => setView(id)} onKeyDown={(e) => key(e, n)}>
+            <Ico /> <span>{label}</span>
+          </button>
+        ))}
+      </div>
     </header>
   )
 }
@@ -221,7 +225,7 @@ function Countdown() {
 /* ---------- Detalles en pestañas ---------- */
 function Details() {
   const tabs = [
-    { id: 'fecha', icon: Icon.calendar, label: 'Fecha y hora', title: CONFIG.fechaTexto, text: `${horaTexto()}. Te recomiendo agregarlo a tu calendario para recibir un recordatorio.`, items: ['Sábado', '26 de diciembre', horaTexto(), `Duración aprox. ${CONFIG.duracionHoras} horas`], action: ['Agregar al calendario', calendarUrl()] },
+    { id: 'fecha', icon: Icon.calendar, label: 'Fecha y hora', title: CONFIG.fechaTexto, text: `${CONFIG.hora ? "Empieza a las " + CONFIG.hora.replace(/\.$/, "") + ", hora de Colombia" : horaTexto()}. Te recomiendo agregarlo a tu calendario para recibir un recordatorio.`, items: ['Sábado', '26 de diciembre', horaTexto(), `Duración aprox. ${CONFIG.duracionHoras} horas`], action: ['Agregar al calendario', calendarUrl()] },
     { id: 'lugar', icon: Icon.pin, label: 'Ubicación', title: CONFIG.lugar, text: CONFIG.mapa ? 'Abre la ubicación en Google Maps y llega sin perderte.' : 'Pronto compartiré el enlace exacto de la ubicación aquí mismo.', items: ['Celebración en casa', 'Ambiente familiar', 'Enlace de Google Maps', 'Fácil de llegar'], action: CONFIG.mapa ? ['Cómo llegar', CONFIG.mapa] : null },
     { id: 'vestimenta', icon: Icon.shirt, label: 'Vestimenta', title: 'Vestimenta libre', text: 'No hay código de vestimenta. Ven con lo que te sientas a gusto.', items: ['Sin código de vestimenta', 'Ropa cómoda', 'Ven como eres', 'Lo importante es que vengas'] },
     { id: 'motivo', icon: Icon.cap, label: 'El motivo', title: CONFIG.titulo, text: 'Celebramos el cierre de una etapa y el comienzo de otra: un nuevo ingeniero de sistemas está listo para producción.', items: ['Grado universitario', 'Ingeniería de Sistemas', 'Cierre de una etapa', 'Celebración con amigos y familia'] },
@@ -352,35 +356,51 @@ function Footer() {
   )
 }
 
-function ToTop() {
-  const [show, setShow] = useState(false)
-  useEffect(() => {
-    const f = () => setShow(scrollY > 600)
-    addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f)
-  }, [])
-  return <a href="#inicio" className={`to-top ${show ? 'on' : ''}`} aria-label="Volver arriba"><Icon.up /></a>
+function NextBar({ view, setView }) {
+  const i = VISTAS.indexOf(view)
+  const prev = SECCIONES[i - 1], next = SECCIONES[i + 1]
+  return (
+    <div className="wrap nextbar">
+      {prev ? <button className="btn ghost" onClick={() => setView(prev[0])}><Icon.left /> {prev[1]}</button> : <span />}
+      {next && <button className="btn primary" onClick={() => setView(next[0])}>{next[1]} <Icon.right /></button>}
+    </div>
+  )
 }
+
+const VISTAS = SECCIONES.map((x) => x[0])
+const vistaDeHash = () => (VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio')
 
 export default function App() {
   const [intro, setIntro] = useState(() => {
     try { return sessionStorage.getItem('intro-vista') !== '1' && !location.hash } catch { return true }
   })
   const done = useMemo(() => () => { setIntro(false); try { sessionStorage.setItem('intro-vista', '1') } catch { /* */ } }, [])
-  useReveal()
+  const [view, setViewState] = useState(vistaDeHash)
+  const setView = (v) => {
+    if (location.hash.slice(1) !== v) history.pushState(null, '', '#' + v)
+    setViewState(v)
+    window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })
+  }
+  useEffect(() => {
+    const f = () => { setViewState(vistaDeHash()); window.scrollTo({ top: 0 }) }
+    addEventListener('hashchange', f); addEventListener('popstate', f)
+    return () => { removeEventListener('hashchange', f); removeEventListener('popstate', f) }
+  }, [])
+  useReveal(view)
   return (
     <>
       <Stars />
       <div className="glow" aria-hidden="true" />
       {intro && <Intro onDone={done} />}
-      <Nav />
-      <main>
-        <Hero />
-        <Countdown />
-        <Details />
-        <RSVP />
+      <Nav view={view} setView={setView} />
+      <main className="view" key={view}>
+        {view === 'inicio' && <Hero />}
+        {view === 'cuenta' && <Countdown />}
+        {view === 'detalles' && <Details />}
+        {view === 'confirmar' && <RSVP />}
       </main>
+      <NextBar view={view} setView={setView} />
       <Footer />
-      <ToTop />
     </>
   )
 }

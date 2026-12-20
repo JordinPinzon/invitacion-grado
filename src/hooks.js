@@ -13,7 +13,7 @@ export function useNow(ms = 1000) {
 }
 
 // Revela elementos con la clase .reveal cuando entran en pantalla
-export function useReveal() {
+export function useReveal(dep) {
   useEffect(() => {
     const els = document.querySelectorAll('.reveal')
     if (reducedMotion() || !('IntersectionObserver' in window)) {
@@ -26,7 +26,7 @@ export function useReveal() {
     )
     els.forEach((e) => io.observe(e))
     return () => io.disconnect()
-  }, [])
+  }, [dep])
 }
 
 // Sección activa para resaltar el menú

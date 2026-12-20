@@ -5,12 +5,12 @@ export const CONFIG = {
   nombre: 'Jordin',
   titulo: 'Ingeniero de Sistemas',
   fechaTexto: 'Sábado 26 de diciembre de 2026',
-  hora: '', // ej. '7:00 p. m.'  (vacío = "Hora por confirmar")
+  hora: '7:00 p. m.',
   // Fecha y hora de inicio: año, mes (0 = enero), día, hora, minuto
   inicio: [2026, 11, 26, 19, 0],
   duracionHoras: 5,
   lugar: 'Mi casa',
-  mapa: '', // enlace de Google Maps
+  mapa: 'https://maps.app.goo.gl/wcMNWFAZQkpPWUoH6',
   whatsapp: '', // número con indicativo y sin "+", ej. '573001234567'
   zonaHoraria: 'America/Bogota',
 }
