@@ -208,6 +208,18 @@ function Stat({ value, label }) {
 }
 const TEMAS = () => ['Sábado 26 de diciembre', CONFIG.hora || 'Hora por confirmar', CONFIG.lugar, '¡Te espero!']
 
+function Marquee() {
+  const items = TEMAS()
+  return (
+    <section className="marquee-band" aria-label="Guarda la fecha">
+      <p className="marquee-title">Guarda la fecha</p>
+      <div className="marquee">
+        <div className="track">{[...items, ...items, ...items, ...items].map((t, n) => <span key={n} aria-hidden={n >= items.length}>{t}</span>)}</div>
+      </div>
+    </section>
+  )
+}
+
 function Countdown() {
   const now = useNow()
   const f = fechaFiesta()
@@ -232,10 +244,6 @@ function Countdown() {
           <div className="stat reveal"><b>{m}</b><span>Minutos</span></div>
           <div className="stat reveal"><b className="sec">{String(s).padStart(2, '0')}</b><span>Segundos</span></div>
         </div>
-      </div>
-      <p className="marquee-title">Guarda la fecha</p>
-      <div className="marquee" aria-hidden="true">
-        <div className="track">{[...TEMAS(), ...TEMAS(), ...TEMAS(), ...TEMAS()].map((t, n) => <span key={n}>{t}</span>)}</div>
       </div>
     </section>
   )
@@ -345,6 +353,7 @@ export function Invitation({ guest, embedded = false }) {
         {view === 'cuenta' && <Countdown />}
         {view === 'detalles' && <Details />}
       </main>
+      <Marquee />
       <NextBar view={view} setView={setView} />
       <Footer />
     </div>
