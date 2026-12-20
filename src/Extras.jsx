@@ -210,3 +210,45 @@ export function Brindis({ now }) {
     </div>
   )
 }
+
+/* ---------- Pide tu canción (llega por WhatsApp) ---------- */
+const GENEROS = ['Reguetón', 'Salsa', 'Bachata', 'Merengue', 'Rock en español', 'Electrónica', 'Cumbia', 'Pop']
+export function PideCancion({ icono }) {
+  const invitado = (() => { try { return (new URLSearchParams(location.search).get('para') || '').trim().slice(0, 40) } catch { return '' } })()
+  const [cancion, setCancion] = useState('')
+  const [artista, setArtista] = useState('')
+  const [genero, setGenero] = useState('')
+  const [enviado, setEnviado] = useState(false)
+  const valido = cancion.trim().length > 0 || genero
+  const texto = [
+    `¡Hola, ${CONFIG.nombre}! 🎓${invitado ? ` Soy ${invitado}.` : ''}`,
+    'Para tu fiesta de grado quiero bailar:',
+    cancion.trim() && `🎵 ${cancion.trim()}${artista.trim() ? ` – ${artista.trim()}` : ''}`,
+    genero && `Y que no falte: ${genero} 💃`,
+  ].filter(Boolean).join('\n')
+  const num = (CONFIG.whatsapp || '').replace(/\D/g, '')
+  const url = `https://wa.me/${num}?text=${encodeURIComponent(texto)}`
+  return (
+    <form className="cancion" onSubmit={(e) => { e.preventDefault(); if (!valido) return; window.open(url, '_blank', 'noopener'); setEnviado(true) }}>
+      <div className="cancion-head">
+        <span className="cancion-disco" aria-hidden="true"><i /></span>
+        <div>
+          <p className="cancion-tit">Pide tu canción</p>
+          <p className="cancion-sub">¿Qué no puede faltar en la pista? Dímelo y la pongo en la lista de la fiesta.</p>
+        </div>
+      </div>
+      <div className="cancion-campos">
+        <label><span>Canción</span><input value={cancion} onChange={(e) => setCancion(e.target.value)} placeholder="Ej.: La Bicicleta" maxLength={80} /></label>
+        <label><span>Artista <em>(opcional)</em></span><input value={artista} onChange={(e) => setArtista(e.target.value)} placeholder="Ej.: Carlos Vives y Shakira" maxLength={80} /></label>
+      </div>
+      <p className="cancion-gen-tit">O elige un ritmo que no puede faltar</p>
+      <div className="cancion-gen" role="group" aria-label="Ritmos">
+        {GENEROS.map((g) => (
+          <button type="button" key={g} className={genero === g ? 'chip on' : 'chip'} aria-pressed={genero === g} onClick={() => setGenero(genero === g ? '' : g)}>{g}</button>
+        ))}
+      </div>
+      <button className="btn primary cancion-btn" type="submit" disabled={!valido}>{icono} Enviar mi canción</button>
+      {enviado && <p className="cancion-ok">¡Gracias! Ya está en camino 🎶</p>}
+    </form>
+  )
+}
