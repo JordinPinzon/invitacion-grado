@@ -380,3 +380,46 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
 .cap-art.over .orbit,.cap-art.over circle:first-of-type{display:none}
 @media(max-width:900px){.hero-art.combo{min-height:auto}.hero-card{width:min(300px,82vw)!important}.cap-art.over{width:150px!important;left:0;bottom:-20px}}
 .tj-gear{transform-box:view-box}
+
+/* ===== sobre con sello ===== */
+.env-intro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;cursor:default;padding:20px}
+.env-head{text-align:center;transition:opacity .5s}
+.env-head .intro-name{font-size:clamp(32px,6vw,52px)}
+.env{position:relative;width:min(420px,86vw);aspect-ratio:3/2;border:0;padding:0;background:none;cursor:pointer;perspective:900px}
+.env:focus-visible{outline:3px solid var(--hl);outline-offset:8px;border-radius:12px}
+.env>span{position:absolute;inset:0;display:block}
+.env-back{background:linear-gradient(180deg,#123a73,#0c2550);border-radius:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.env-letter{inset:6% 7% auto!important;height:88%;background:linear-gradient(180deg,#eef3fa,#d6e1ef);border-radius:6px;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10%;gap:6px;color:#0f2445;transition:transform 1s cubic-bezier(.3,.8,.2,1) .55s;z-index:1}
+.env-letter small{font:italic 400 14px "Courier Prime",monospace;color:#2c4670}
+.env-letter b{font:800 clamp(18px,4.6vw,26px)/1 "Roboto Slab",serif;text-transform:uppercase;text-align:center}
+.env-letter em{font:800 clamp(18px,4.6vw,26px) "Roboto Slab",serif;font-style:normal;background:linear-gradient(90deg,#a8741c,#e0a93a,#a8741c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.env-front{z-index:2;border-radius:10px;background:linear-gradient(160deg,#16468a 0%,#0f3266 100%);clip-path:polygon(0 30%,50% 64%,100% 30%,100% 100%,0 100%)}
+.env-front::before{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(200deg,rgba(255,255,255,.08),transparent 60%);clip-path:polygon(0 100%,50% 58%,100% 100%)}
+.env-flap{z-index:3;height:66%;background:linear-gradient(180deg,#1b56a6,#123f80);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:10px 10px 0 0;transform-origin:50% 0;transition:transform .7s ease-in,z-index 0s .35s;box-shadow:0 2px 0 rgba(255,210,122,.4)}
+.env-seal{z-index:4;inset:auto!important;left:50%!important;top:66%!important;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe7a3,#e0a93a 45%,#a8741c 100%);box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 -4px 8px rgba(0,0,0,.25);display:grid!important;place-items:center;transition:opacity .3s,transform .4s;animation:seal 2.4s ease-in-out infinite}
+.env-seal svg{width:70%;height:70%}
+@keyframes seal{50%{transform:translate(-50%,-50%) scale(1.06)}}
+.env-cta{margin:0;color:var(--soft);font-size:15px;letter-spacing:.12em;text-transform:uppercase}
+.p1 .env-seal,.p2 .env-seal{opacity:0;transform:translate(-50%,-50%) scale(.6);animation:none}
+.p1 .env-flap,.p2 .env-flap{transform:rotateX(180deg);z-index:0}
+.p1 .env-letter,.p2 .env-letter{transform:translateY(-58%)}
+.p2{opacity:0;transition:opacity .6s}
+
+/* ===== fecha gigante ===== */
+.date-band{position:relative;z-index:1;padding:clamp(48px,7vw,90px) max(20px,4vw) 0;display:grid;justify-items:center;text-align:center}
+.date-big{display:flex;align-items:center;gap:clamp(10px,2vw,22px);line-height:1}
+.date-num{font-size:clamp(130px,22vw,240px);font-weight:600;letter-spacing:-.05em;background:linear-gradient(180deg,#fff 30%,#5aaefc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.date-side{writing-mode:vertical-rl;font-size:clamp(14px,1.8vw,18px);letter-spacing:.3em;text-transform:uppercase;color:var(--soft)}
+.date-side.l{transform:rotate(180deg);color:var(--gold)}
+.date-card{margin-top:-10px;width:min(560px,100%);padding:24px clamp(18px,4vw,36px) 28px;border-radius:18px;background:linear-gradient(180deg,rgba(235,242,250,.92),rgba(205,218,235,.88));color:#0f2445;box-shadow:0 30px 60px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,224,138,.35)}
+.date-faltan{margin:0 0 10px;font:800 26px "Roboto Slab",serif;color:#1b4f97}
+.date-cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.date-cd div{position:relative}
+.date-cd b{display:block;font:700 clamp(30px,6vw,46px)/1 "Roboto Slab",serif;font-variant-numeric:tabular-nums}
+.date-cd small{font:400 13px "Courier Prime",monospace;text-transform:uppercase;letter-spacing:.06em;color:#2c4670}
+.date-cd i{position:absolute;right:-4px;top:2px;font:700 clamp(24px,5vw,38px) "Roboto Slab",serif;font-style:normal;color:#c99232}
+.date-meta{margin:16px 0 18px;font:700 15px "Courier Prime",monospace;text-transform:uppercase;letter-spacing:.06em}
+@media(prefers-reduced-motion:reduce){.env-seal{animation:none}}
+.env-letter>*{opacity:0;transition:opacity .4s .6s}
+.p1 .env-letter>*,.p2 .env-letter>*{opacity:1}
+@media(max-width:600px){.date-side{font-size:11px;letter-spacing:.16em}.date-card{margin-top:16px}}

@@ -34,33 +34,42 @@ const SECCIONES = [
 const SECC = SECCIONES
 
 /* ---------- Intro: línea que vuela y revela el nombre ---------- */
-function Intro({ onDone }) {
+function Intro({ onDone, guest }) {
+  // 0 = sobre cerrado, 1 = abriendo, 2 = saliendo
   const [phase, setPhase] = useState(0)
-  useEffect(() => {
+  const abrir = () => {
+    if (phase) return
     if (reducedMotion()) return onDone()
-    const t1 = setTimeout(() => setPhase(1), 1500)
-    const t2 = setTimeout(() => setPhase(2), 3100)
-    const t3 = setTimeout(onDone, 3700)
-    return () => [t1, t2, t3].forEach(clearTimeout)
-  }, [onDone])
+    setPhase(1)
+    setTimeout(() => setPhase(2), 1900)
+    setTimeout(onDone, 2500)
+  }
   return (
-    <div className={`intro ${phase >= 1 ? 'lit' : ''} ${phase === 2 ? 'out' : ''}`} onClick={onDone} role="presentation">
-      <svg className="intro-line" viewBox="0 0 1280 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="ig" x1="0" x2="1">
-            <stop offset="0" stopColor="#f6a637" stopOpacity=".3" />
-            <stop offset=".35" stopColor="#ffc24b" />
-            <stop offset="1" stopColor="#2dd4bf" />
-          </linearGradient>
-        </defs>
-        <path d="M-20 600 C 120 420, 200 300, 260 305 S 450 420, 530 468 S 620 420, 640 414" />
-      </svg>
-      <div className={`intro-brand ${phase >= 1 ? 'on' : ''}`}>
-        <div className="intro-cap"><LogoMark size={64} /></div>
+    <div className={`intro env-intro p${phase}`} role="dialog" aria-label="Invitación cerrada">
+      <div className="env-head">
+        <div className="intro-cap"><LogoMark size={52} /></div>
         <p className="intro-name">Ing. de <span>Sistemas</span></p>
-        <p className="intro-tag">Build exitoso · Celebración de grado</p>
+        <p className="intro-tag">Celebración de grado · 2026</p>
       </div>
-      <button className="intro-skip" onClick={onDone}>Saltar intro</button>
+      <button className="env" onClick={abrir} aria-label="Abrir la invitación">
+        <span className="env-back" />
+        <span className="env-letter">
+          <small>Te invito a mi</small>
+          <b>Celebración de grado</b>
+          {guest && <em>{guest}</em>}
+        </span>
+        <span className="env-front" />
+        <span className="env-flap" />
+        <span className="env-seal">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 16 54 26 32 36 10 26Z" fill="#7a4f10" opacity=".55" />
+            <path d="M18 31v8c8 6 20 6 28 0v-8L32 37Z" fill="#7a4f10" opacity=".55" />
+            <path d="M50 27v11" stroke="#7a4f10" strokeOpacity=".55" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+        </span>
+      </button>
+      <p className="env-cta">{phase ? 'Abriendo…' : 'Toca el sobre para abrir'}</p>
+      <button className="intro-skip" onClick={onDone}>Saltar</button>
     </div>
   )
 }
@@ -80,8 +89,17 @@ function Stars() {
         a: Math.random(), s: Math.random() * 0.015 + 0.004,
       }))
     }
+    const dpr = devicePixelRatio
+    const chispas = Array.from({ length: 26 }, () => ({ x: Math.random() * innerWidth * dpr, y: Math.random() * innerHeight * dpr, v: (Math.random() * 0.4 + 0.15) * dpr, r: (Math.random() * 1.6 + 0.8) * dpr, f: Math.random() * 6 }))
     const draw = () => {
       ctx.clearRect(0, 0, w, h)
+      for (const c of chispas) {
+        c.y += c.v; c.f += 0.03; c.x += Math.sin(c.f) * 0.3 * dpr
+        if (c.y > h + 10) { c.y = -10; c.x = Math.random() * w }
+        ctx.globalAlpha = 0.45 + Math.abs(Math.sin(c.f * 2)) * 0.5
+        ctx.fillStyle = '#ffd27a'
+        ctx.beginPath(); ctx.moveTo(c.x, c.y - c.r * 2.2); ctx.lineTo(c.x + c.r * 0.6, c.y); ctx.lineTo(c.x, c.y + c.r * 2.2); ctx.lineTo(c.x - c.r * 0.6, c.y); ctx.closePath(); ctx.fill()
+      }
       for (const s of stars) {
         s.a += s.s
         ctx.globalAlpha = 0.35 + Math.abs(Math.sin(s.a)) * 0.6
@@ -232,12 +250,30 @@ function Stat({ value, label }) {
 const TEMAS = () => ['Sábado 26 de diciembre', CONFIG.hora || 'Hora por confirmar', CONFIG.lugar, '¡Te espero!']
 
 function Marquee() {
-  const items = TEMAS()
+  const now = useNow()
+  const f = fechaFiesta()
+  let r = Math.max(0, f - now) / 1000
+  const d = Math.floor(r / 86400); r %= 86400
+  const h = Math.floor(r / 3600); r %= 3600
+  const m = Math.floor(r / 60), sg = Math.floor(r % 60)
+  const p2 = (n) => String(n).padStart(2, '0')
   return (
-    <section className="marquee-band" aria-label="Guarda la fecha">
+    <section className="date-band" aria-label="Guarda la fecha">
       <p className="marquee-title">Guarda la fecha</p>
-      <div className="marquee">
-        <div className="track">{[...items, ...items, ...items, ...items].map((t, n) => <span key={n} aria-hidden={n >= items.length}>{t}</span>)}</div>
+      <div className="date-big">
+        <span className="date-side l">Sábado</span>
+        <b className="date-num">26</b>
+        <span className="date-side r">Diciembre 2026</span>
+      </div>
+      <div className="date-card">
+        <p className="date-faltan">Faltan</p>
+        <div className="date-cd" aria-live="off">
+          {[[d, 'Días'], [h, 'Horas'], [m, 'Minutos'], [sg, 'Segundos']].map(([v, l], i) => (
+            <div key={l}><b>{i ? p2(v) : v}</b><small>{l}</small>{i < 3 && <i aria-hidden="true">:</i>}</div>
+          ))}
+        </div>
+        <p className="date-meta">{horaTexto()} · {CONFIG.lugar}</p>
+        <a className="btn primary" href={calendarUrl()} target="_blank" rel="noopener"><Icon.calendar /> Agregar al calendario</a>
       </div>
     </section>
   )
@@ -439,7 +475,7 @@ export function Invitation({ guest, personas = 1, grupo = '', embedded = false }
   useReveal(view + guest)
   return (
     <div className={embedded ? 'inv embedded' : 'inv'}>
-      {intro && <Intro onDone={done} />}
+      {intro && <Intro onDone={done} guest={guest} />}
       <Nav view={view} setView={setView} />
       <main className="view" key={view + guest}>
         {view === 'inicio' && <Hero guest={guest} personas={personas} grupo={grupo} go={setView} />}
