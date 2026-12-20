@@ -379,3 +379,4 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
 .cap-art.over{position:absolute;width:min(230px,46%)!important;left:-4%;bottom:-2%;filter:drop-shadow(0 20px 30px rgba(0,0,0,.6))}
 .cap-art.over .orbit,.cap-art.over circle:first-of-type{display:none}
 @media(max-width:900px){.hero-art.combo{min-height:auto}.hero-card{width:min(300px,82vw)!important}.cap-art.over{width:150px!important;left:0;bottom:-20px}}
+.tj-gear{transform-box:view-box}
