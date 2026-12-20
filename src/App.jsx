@@ -140,6 +140,7 @@ const BASE_SLIDES = [
 ]
 // Texto de la portada según el grupo del invitado: [singular, plural]
 const TEXTO_GRUPO = {
+  Familia: ['Este título lleva el nombre de toda mi familia. Gracias por creer en mí; me encantaría que me acompañes a celebrarlo.', 'Este título lleva el nombre de toda mi familia. Gracias por creer en mí; me encantaría que me acompañen a celebrarlo.'],
   Amigos: ['Estuviste en las buenas, en las malas y en las noches de estudio. Ahora toca celebrar, ¡y no puede ser sin ti!', 'Estuvieron en las buenas, en las malas y en las noches de estudio. Ahora toca celebrar, ¡y no puede ser sin ustedes!'],
   Universidad: ['Fuiste parte de esta etapa y quiero que también seas parte de la celebración. ¡Por fin lo logramos!', 'Fueron parte de esta etapa y quiero que también sean parte de la celebración. ¡Por fin lo logramos!'],
   Trabajo: ['Gracias por tu apoyo durante esta etapa. Me haría mucha ilusión que me acompañes a celebrar este logro.', 'Gracias por su apoyo durante esta etapa. Me haría mucha ilusión que me acompañen a celebrar este logro.'],
