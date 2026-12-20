@@ -11,6 +11,9 @@ export const CONFIG = {
   duracionHoras: 5,
   lugar: 'Mi casa',
   mapa: 'https://maps.app.goo.gl/wcMNWFAZQkpPWUoH6',
+  coordenadas: [-0.0516574, -78.4202333], // del enlace de Maps, para Waze
+  direccion: '', // dirección escrita, ej. 'Calle X y Calle Y, casa 12'
+  referencia: '', // ej. 'Frente al parque, portón negro'
   whatsapp: '', // número con indicativo y sin "+", ej. '573001234567'
   zonaHoraria: 'America/Guayaquil',
   // Dirección pública del sitio: los enlaces personalizados apuntan aquí

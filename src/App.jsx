@@ -21,6 +21,7 @@ const SECCIONES = [
   ['inicio', 'Inicio', Icon.cap],
   ['cuenta', 'Cuenta regresiva', Icon.clock],
   ['detalles', 'Detalles', Icon.calendar],
+  ['llegar', 'Cómo llegar', Icon.pin],
 ]
 const SECC = SECCIONES
 
@@ -299,6 +300,76 @@ function Details() {
   )
 }
 
+/* ---------- Cómo llegar ---------- */
+function ComoLlegar() {
+  const [lat, lng] = CONFIG.coordenadas || []
+  const waze = lat ? `https://waze.com/ul?ll=${lat},${lng}&navigate=yes` : null
+  const pasos = [
+    ['Abre el mapa', 'Toca "Abrir en Google Maps" o "Abrir en Waze".'],
+    ['Sigue la ruta', 'La aplicación te guía paso a paso hasta la puerta.'],
+    ['¡Llegaste!', `Te espero el ${CONFIG.fechaTexto.toLowerCase().replace(/ de \d{4}$/, '')} a las ${(CONFIG.hora || '').replace(/\.$/, '')}.`],
+  ]
+  return (
+    <section id="llegar" className="section">
+      <div className="wrap">
+        <div className="split reveal">
+          <div>
+            <p className="eyebrow">Cómo llegar</p>
+            <h2>Te espero <span className="hl">aquí.</span></h2>
+          </div>
+          <p className="lead">Toda la información para llegar sin perderte. Un toque y abres la ruta en tu celular.</p>
+        </div>
+
+        <div className="place reveal">
+          <div className="place-art" aria-hidden="true">
+            <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="pg" cx="50%" cy="55%" r="60%"><stop offset="0" stopColor="#15407e" /><stop offset="1" stopColor="#0b1d36" /></radialGradient>
+                <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#5aaefc" strokeOpacity=".12" /></pattern>
+                <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffc24b" /><stop offset="1" stopColor="#f6a637" /></linearGradient>
+              </defs>
+              <rect width="400" height="300" fill="url(#pg)" />
+              <rect width="400" height="300" fill="url(#grid)" />
+              <path className="route" d="M30 270 C 90 240, 70 190, 140 180 S 230 200, 260 150 S 220 110, 200 120" fill="none" stroke="#2dd4bf" strokeWidth="4" strokeLinecap="round" strokeDasharray="2 12" />
+              <circle cx="30" cy="270" r="7" fill="#2dd4bf" />
+              <g className="pulse"><circle cx="200" cy="140" r="30" fill="none" stroke="#ffc24b" strokeWidth="2" /></g>
+              <g className="pulse p2"><circle cx="200" cy="140" r="30" fill="none" stroke="#ffc24b" strokeWidth="2" /></g>
+              <ellipse cx="200" cy="142" rx="16" ry="5" fill="#020a17" opacity=".6" />
+              <g className="pin-drop">
+                <path d="M200 140c-4-14-26-30-26-52a26 26 0 0 1 52 0c0 22-22 38-26 52Z" fill="url(#pin)" />
+                <circle cx="200" cy="88" r="13" fill="#0b1d36" />
+                <path d="M200 80 211 85 200 90 189 85Z" fill="#5aaefc" /><path d="M193 87v4c4 3 10 3 14 0v-4" fill="none" stroke="#5aaefc" strokeWidth="2" />
+              </g>
+            </svg>
+          </div>
+          <div className="place-info">
+            <span className="place-label"><Icon.pin /> Lugar de la celebración</span>
+            <p className="place-name">{CONFIG.lugar}</p>
+            {CONFIG.direccion
+              ? <p className="place-addr">{CONFIG.direccion}</p>
+              : <p className="place-addr muted">Dirección exacta en el mapa</p>}
+            {CONFIG.referencia && <p className="place-ref"><b>Referencia:</b> {CONFIG.referencia}</p>}
+            <div className="place-when">
+              <span><Icon.calendar /> Sábado 26 de diciembre</span>
+              <span><Icon.clock /> {horaTexto()}</span>
+            </div>
+            <div className="place-btns">
+              <a className="btn primary big" href={CONFIG.mapa} target="_blank" rel="noopener"><Icon.pin /> Abrir en Google Maps</a>
+              {waze && <a className="btn ghost big" href={waze} target="_blank" rel="noopener"><Icon.right /> Abrir en Waze</a>}
+            </div>
+          </div>
+        </div>
+
+        <ol className="steps reveal">
+          {pasos.map(([t, d], i) => (
+            <li key={t}><span className="step-n">{i + 1}</span><div><b>{t}</b><p>{d}</p></div></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
 function Footer() {
   return (
     <footer className="footer">
@@ -352,6 +423,7 @@ export function Invitation({ guest, embedded = false }) {
         {view === 'inicio' && <Hero guest={guest} go={setView} />}
         {view === 'cuenta' && <Countdown />}
         {view === 'detalles' && <Details />}
+        {view === 'llegar' && <ComoLlegar />}
       </main>
       <Marquee />
       <NextBar view={view} setView={setView} />

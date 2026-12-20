@@ -306,3 +306,35 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
 }
 /* en celular el encabezado no es fijo, para que la barra de botones quede siempre abajo */
 @media(max-width:900px){.nav,.nav.scrolled{position:relative;top:0;backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;box-shadow:none}}
+
+/* ===== cómo llegar ===== */
+.place{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:28px;overflow:hidden;background:linear-gradient(180deg,var(--card2),var(--card));box-shadow:inset 0 0 0 1px var(--line),0 30px 60px -30px rgba(0,0,0,.8)}
+.place-art{min-height:320px;position:relative}
+.place-art svg{position:absolute;inset:0;width:100%;height:100%}
+.route{animation:dash 3s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-56}}
+.pulse circle{transform-origin:200px 140px;animation:pulse 2.4s ease-out infinite}
+.p2 circle{animation-delay:1.2s}
+@keyframes pulse{from{transform:scale(.3);opacity:1}to{transform:scale(2.2);opacity:0}}
+.pin-drop{animation:pin 2.6s ease-in-out infinite}
+@keyframes pin{50%{transform:translateY(-8px)}}
+.place-info{padding:clamp(28px,4vw,52px);display:flex;flex-direction:column;justify-content:center}
+.place-label{display:inline-flex;align-items:center;gap:8px;color:var(--cyan);font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.place-label svg{width:18px;height:18px}
+.place-name{margin:14px 0 0;font-size:clamp(48px,7vw,88px);font-weight:600;line-height:1;letter-spacing:-.03em;background:linear-gradient(90deg,#fff,#5aaefc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.place-addr{margin:16px 0 0;font-size:clamp(20px,2.4vw,26px);line-height:1.3;color:var(--ink)}
+.place-addr.muted{color:var(--soft)}
+.place-ref{margin:10px 0 0;color:var(--soft);font-size:16px}
+.place-ref b{color:var(--ink);font-weight:600}
+.place-when{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.place-when span{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(7,21,38,.6);box-shadow:inset 0 0 0 1px var(--line);font-size:15px}
+.place-when svg{width:18px;height:18px;color:var(--hl)}
+.place-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn.big{min-height:58px;padding:0 28px;font-size:17px}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.steps li{display:flex;gap:16px;align-items:flex-start;padding:24px;border-radius:20px;background:linear-gradient(180deg,var(--card2),var(--card));box-shadow:inset 0 0 0 1px var(--line)}
+.step-n{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;background:var(--blue);color:#fff}
+.steps b{font-size:18px}
+.steps p{margin:4px 0 0;color:var(--soft);font-size:15px}
+@media(max-width:900px){.place{grid-template-columns:minmax(0,1fr)}.place-art{min-height:240px}.steps{grid-template-columns:minmax(0,1fr)}.place-btns .btn{flex:1 1 100%}}
+@media(max-width:420px){.nav-btns button{font-size:11px}}
