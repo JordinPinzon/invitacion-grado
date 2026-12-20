@@ -205,7 +205,7 @@ function Stat({ value, label }) {
     </div>
   )
 }
-const TEMAS = ['Algoritmos', 'Bases de datos', 'Redes', 'Ingeniería de software', 'Sistemas operativos', 'Estructuras de datos', 'Programación', 'Arquitectura de computadores', 'Seguridad informática', 'Inteligencia artificial', 'Cálculo', 'Proyecto de grado']
+const TEMAS = () => ['Sábado 26 de diciembre', CONFIG.hora || 'Hora por confirmar', CONFIG.lugar, '¡Te espero!']
 
 function Countdown() {
   const now = useNow()
@@ -232,9 +232,9 @@ function Countdown() {
           <div className="stat reveal"><b className="sec">{String(s).padStart(2, '0')}</b><span>Segundos</span></div>
         </div>
       </div>
-      <p className="marquee-title">Lo que se compiló en estos años</p>
+      <p className="marquee-title">Guarda la fecha</p>
       <div className="marquee" aria-hidden="true">
-        <div className="track">{[...TEMAS, ...TEMAS].map((t, n) => <span key={n}>{t}</span>)}</div>
+        <div className="track">{[...TEMAS(), ...TEMAS(), ...TEMAS(), ...TEMAS()].map((t, n) => <span key={n}>{t}</span>)}</div>
       </div>
     </section>
   )
@@ -244,7 +244,7 @@ function Countdown() {
 function Details() {
   const tabs = [
     { id: 'fecha', icon: Icon.calendar, label: 'Fecha y hora', title: CONFIG.fechaTexto, text: `${CONFIG.hora ? "Empieza a las " + CONFIG.hora.replace(/\.$/, "") : horaTexto()}. Te recomiendo agregarlo a tu calendario para recibir un recordatorio.`, items: ['Sábado', '26 de diciembre', horaTexto(), `Duración aprox. ${CONFIG.duracionHoras} horas`], action: ['Agregar al calendario', calendarUrl()] },
-    { id: 'lugar', icon: Icon.pin, label: 'Ubicación', title: CONFIG.lugar, text: CONFIG.mapa ? 'Abre la ubicación en Google Maps y llega sin perderte.' : 'Pronto compartiré el enlace exacto de la ubicación aquí mismo.', items: ['Casa Nathy', 'Celebración en casa', 'Ambiente familiar', 'Ubicación en Google Maps'], action: CONFIG.mapa ? ['Cómo llegar', CONFIG.mapa] : null },
+    { id: 'lugar', icon: Icon.pin, label: 'Ubicación', title: CONFIG.lugar, text: CONFIG.mapa ? 'Abre la ubicación en Google Maps y llega sin perderte.' : 'Pronto compartiré el enlace exacto de la ubicación aquí mismo.', items: ['Mi casa', 'Celebración en casa', 'Ambiente familiar', 'Ubicación en Google Maps'], action: CONFIG.mapa ? ['Cómo llegar', CONFIG.mapa] : null },
     { id: 'vestimenta', icon: Icon.shirt, label: 'Vestimenta', title: 'Vestimenta libre', text: 'No hay código de vestimenta. Ven con lo que te sientas a gusto.', items: ['Sin código de vestimenta', 'Ropa cómoda', 'Ven como eres', 'Lo importante es que vengas'] },
     { id: 'motivo', icon: Icon.cap, label: 'El motivo', title: CONFIG.titulo, text: 'Celebramos el cierre de una etapa y el comienzo de otra: un nuevo ingeniero de sistemas está listo para producción.', items: ['Grado universitario', 'Ingeniería de Sistemas', 'Cierre de una etapa', 'Celebración con amigos y familia'] },
   ]
