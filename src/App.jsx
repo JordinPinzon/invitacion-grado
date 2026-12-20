@@ -4,6 +4,7 @@ import { useNow, useReveal, useCountUp, reducedMotion } from './hooks.js'
 import { CapArt, LogoMark, Icon } from './Art.jsx'
 import Admin from './Admin.jsx'
 import { CardOnly } from './Tarjeta.jsx'
+import { lanzarConfeti, estadoFiesta, Instalando, Clima } from './Extras.jsx'
 
 const PERSONAS = (() => { try { return Math.min(30, Math.max(1, parseInt(new URLSearchParams(location.search).get('n'), 10) || 1)) } catch { return 1 } })()
 const GRUPO = (() => { try { return new URLSearchParams(location.search).get('g') || '' } catch { return '' } })()
@@ -306,16 +307,21 @@ function Marquee() {
   const h = Math.floor(r / 3600); r %= 3600
   const m = Math.floor(r / 60), sg = Math.floor(r % 60)
   const p2 = (n) => String(n).padStart(2, '0')
+  const est = estadoFiesta(now)
+  const festejado = useRef(false)
+  useEffect(() => {
+    if (est.hoy && !festejado.current) { festejado.current = true; setTimeout(() => lanzarConfeti(), 600) }
+  }, [est.hoy])
   return (
     <section className="date-band" aria-label="Guarda la fecha">
       <p className="marquee-title">Guarda la fecha</p>
       <div className="date-big">
         <span className="date-side l">Sábado</span>
-        <b className="date-num">26</b>
+        <button type="button" className="date-num" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); lanzarConfeti({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) }} aria-label="26, toca para lanzar confeti">26</button>
         <span className="date-side r">Diciembre 2026</span>
       </div>
       <div className="date-card">
-        <p className="date-faltan">Faltan</p>
+        <p className={est.texto === 'Faltan' ? 'date-faltan' : 'date-faltan big'}>{est.texto}</p>
         <div className="date-cd" aria-live="off">
           {[[d, 'Días'], [h, 'Horas'], [m, 'Minutos'], [sg, 'Segundos']].map(([v, l], i) => (
             <div key={l}><b>{i ? p2(v) : v}</b><small>{l}</small>{i < 3 && <i aria-hidden="true">:</i>}</div>
@@ -323,6 +329,11 @@ function Marquee() {
         </div>
         <p className="date-meta">{horaTexto()} · {CONFIG.lugar}</p>
         <a className="btn primary" href={calendarUrl()} target="_blank" rel="noopener"><Icon.calendar /> Agregar al calendario</a>
+      </div>
+      <p className="date-hint">Psst… toca el 26 🎉</p>
+      <div className="date-extras">
+        <Instalando now={now} />
+        <Clima />
       </div>
     </section>
   )
