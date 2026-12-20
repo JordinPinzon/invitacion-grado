@@ -499,3 +499,33 @@ button.date-num:focus-visible{outline:3px solid var(--hl);outline-offset:6px;bor
 .cancion-btn:disabled{opacity:.45;cursor:not-allowed}
 .cancion-ok{margin-top:10px!important;color:#ffd27a;text-align:center}
 @media(prefers-reduced-motion:reduce){.cancion-disco{animation:none}}
+/* ===== juego de memoria ===== */
+.memoria{width:min(760px,100%);margin-top:18px;text-align:left;background:linear-gradient(160deg,rgba(27,86,166,.32),rgba(6,16,31,.82));border:1px solid rgba(224,169,58,.4);border-radius:16px;padding:20px}
+.memoria p{margin:0}
+.mem-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:flex-end}
+.mem-tit{font:800 22px "Roboto Slab",serif;color:#eef3fa}
+.mem-sub{color:var(--soft);font-size:14px;margin-top:2px!important;max-width:30em}
+.mem-marcador{display:flex;gap:8px}
+.mem-marcador span{display:grid;justify-items:center;min-width:66px;padding:6px 10px;border-radius:10px;background:rgba(6,16,31,.7);border:1px solid rgba(90,174,252,.3)}
+.mem-marcador small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9fd4ff}
+.mem-marcador b{font:700 18px "Roboto Slab",serif;color:#ffd27a;font-variant-numeric:tabular-nums}
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.6vw,12px);margin-top:16px;perspective:900px}
+.mem-carta{position:relative;aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+.mem-carta.vuelta{transform:rotateY(180deg)}
+.mem-carta:focus-visible{outline:3px solid var(--hl);outline-offset:3px;border-radius:12px}
+.mem-cara{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mem-dorso{background:linear-gradient(145deg,#16468a,#0c2550);border:1px solid rgba(90,174,252,.45);background-image:linear-gradient(rgba(90,174,252,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(90,174,252,.12) 1px,transparent 1px),linear-gradient(145deg,#16468a,#0c2550);background-size:12px 12px,12px 12px,auto}
+.mem-dorso svg{width:46%}
+.mem-carta:not(.vuelta):hover .mem-dorso{border-color:#ffd27a}
+.mem-frente{transform:rotateY(180deg);background:linear-gradient(180deg,#13325f,#0a1a33);border:1px solid rgba(224,169,58,.6);grid-template-rows:1fr auto;padding:8% 4% 6%}
+.mem-frente svg{width:62%;align-self:center;justify-self:center}
+.mem-frente small{font-size:clamp(9px,1.6vw,12px);color:#dbeafe;text-align:center}
+.mem-carta.hecha .mem-frente{border-color:#ffd27a;box-shadow:0 0 18px rgba(255,210,122,.35)}
+.mem-carta:disabled{cursor:default}
+.mem-ayuda{margin-top:12px!important;color:var(--soft);font-size:13px;text-align:center}
+.mem-link{background:none;border:0;color:#5aaefc;text-decoration:underline;cursor:pointer;font:inherit;padding:4px}
+.mem-fin{margin-top:14px;display:grid;justify-items:center;gap:12px;text-align:center;color:#dbeafe}
+.mem-fin b{color:#ffd27a}
+@media(max-width:520px){.mem-marcador span{min-width:58px;padding:5px 6px}}
+@media(prefers-reduced-motion:reduce){.mem-carta{transition:none}}
+.mem-grid{max-width:520px;margin-inline:auto}

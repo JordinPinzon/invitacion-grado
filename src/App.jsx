@@ -4,7 +4,8 @@ import { useNow, useReveal, useCountUp, reducedMotion } from './hooks.js'
 import { CapArt, LogoMark, Icon } from './Art.jsx'
 import Admin from './Admin.jsx'
 import { CardOnly } from './Tarjeta.jsx'
-import { lanzarConfeti, estadoFiesta, Engranajes, Clima, PideCancion } from './Extras.jsx'
+import { MemoriaIngeniero } from './Juego.jsx'
+import { lanzarConfeti, estadoFiesta, Engranajes, Clima } from './Extras.jsx'
 
 const PERSONAS = (() => { try { return Math.min(30, Math.max(1, parseInt(new URLSearchParams(location.search).get('n'), 10) || 1)) } catch { return 1 } })()
 const GRUPO = (() => { try { return new URLSearchParams(location.search).get('g') || '' } catch { return '' } })()
@@ -335,7 +336,7 @@ function Marquee() {
         <Engranajes now={now} />
         <Clima />
       </div>
-      <PideCancion icono={<Icon.whatsapp />} />
+      <MemoriaIngeniero />
     </section>
   )
 }
