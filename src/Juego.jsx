@@ -96,7 +96,7 @@ export function MemoriaIngeniero({ onFin }) {
       </div>
       {gano ? (
         <div className="mem-fin" role="status">
-          <p><b>{nuevo ? '¡Nuevo récord!' : '¡Lo lograste!'}</b> {fmt(seg)} en {jugadas} jugadas. {jugadas <= 12 ? 'Memoria de ingeniero senior 🎓' : jugadas <= 18 ? 'Nada mal, ingeniero.' : 'Te falta un café ☕'}</p>
+          <p><b>{nuevo ? '¡Nuevo récord!' : '¡Lo lograste!'}</b> {fmt(seg)} en {jugadas} jugadas. {jugadas <= 12 ? 'Memoria de ingeniero senior.' : jugadas <= 18 ? 'Nada mal, ingeniero.' : 'Te falta un café.'}</p>
           <button className="btn primary" type="button" onClick={reiniciar}>Jugar otra vez</button>
         </div>
       ) : (

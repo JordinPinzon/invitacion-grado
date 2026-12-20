@@ -577,3 +577,13 @@ button.date-num:focus-visible{outline:3px solid var(--hl);outline-offset:6px;bor
 .ranking-nombre{margin-top:12px;display:grid;gap:6px;font-size:14px;color:#dbeafe}
 .ranking-nombre div{display:flex;gap:8px}
 .ranking-nombre input{flex:1;min-width:0;background:rgba(6,16,31,.7);border:1px solid rgba(90,174,252,.35);border-radius:10px;color:#eef3fa;font:inherit;font-size:16px;padding:10px 12px;min-height:44px}
+.jtab-ico svg{width:30px;height:30px;color:#ffd27a}
+.juego-reglas li{display:flex;align-items:center;gap:10px}
+.juego-reglas .mini{width:34px;height:28px;display:inline-block}
+.juego-reglas span.mini svg{width:100%;height:100%}
+.ranking-tit{display:flex;align-items:center;gap:8px}.ranking-tit svg{width:24px;height:24px}
+.ranking-lista .pos{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;justify-self:center}
+.ranking-lista .pos.oro{background:linear-gradient(145deg,#ffe7a3,#e0a93a);color:#3a2a06}
+.ranking-lista .pos.plata{background:linear-gradient(145deg,#f1f5fb,#9fb3cc);color:#1c2a3d}
+.ranking-lista .pos.bronce{background:linear-gradient(145deg,#f2c39a,#b4733f);color:#3a1f08}
+.juego-reglas li .mini{width:40px!important;height:32px!important;border:0!important;background:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important}.juego-reglas li .mini svg{width:100%;height:100%}

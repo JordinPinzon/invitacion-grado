@@ -3,6 +3,8 @@ import { CONFIG, fechaFiesta } from './config.js'
 import { reducedMotion } from './hooks.js'
 import { Gear } from './Tarjeta.jsx'
 
+const INICIO_BARRA = new Date(2026, 11, 1, 0, 0)
+
 /* ---------- Confeti ---------- */
 const COLORES = ['#ffd27a', '#e0a93a', '#5aaefc', '#9fd4ff', '#ffffff', '#1b56a6']
 export function lanzarConfeti(origen) {
@@ -60,38 +62,24 @@ export function estadoFiesta(now) {
   return { texto: 'Faltan', hoy: false, dias }
 }
 
-/* ---------- Barra de instalación ---------- */
-const INICIO_BARRA = new Date(2026, 11, 1, 0, 0)
-export function Instalando({ now }) {
-  const fin = fechaFiesta()
-  const pct = Math.min(100, Math.max(0, ((now - INICIO_BARRA) / (fin - INICIO_BARRA)) * 100))
-  const listo = pct >= 100
-  const pasos = ['Compilando recuerdos', 'Instalando brindis', 'Configurando la pista de baile', 'Cargando invitados', 'Listo para celebrar']
-  const paso = pasos[Math.min(pasos.length - 1, Math.floor(pct / 20))]
-  return (
-    <div className="install" role="group" aria-label="Progreso de la instalación">
-      <div className="install-top">
-        <span className="install-dots" aria-hidden="true"><i /><i /><i /></span>
-        <span>setup.exe</span>
-      </div>
-      <p className="install-title">{listo ? 'Ingeniero en Sistemas instalado' : 'Instalando Ingeniero en Sistemas…'}</p>
-      <div className="install-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(pct)}>
-        <span style={{ width: `${pct}%` }} />
-      </div>
-      <div className="install-meta">
-        <span>{listo ? '✓ Instalación completa' : `> ${paso}…`}</span>
-        <b>{pct.toFixed(listo ? 0 : 4)} %</b>
-      </div>
-    </div>
-  )
-}
-
 /* ---------- Clima (Open-Meteo, sin clave) ---------- */
 const CODIGOS = [
-  [[0], 'Despejado', '🌙'], [[1, 2], 'Parcialmente nublado', '⛅'], [[3], 'Nublado', '☁️'], [[45, 48], 'Neblina', '🌫️'],
-  [[51, 53, 55, 56, 57], 'Llovizna', '🌦️'], [[61, 63, 65, 66, 67, 80, 81, 82], 'Lluvia', '🌧️'], [[95, 96, 99], 'Tormenta', '⛈️'],
+  [[0], 'Despejado', 'luna'], [[1, 2], 'Parcialmente nublado', 'luna-nube'], [[3], 'Nublado', 'nube'], [[45, 48], 'Neblina', 'nube'],
+  [[51, 53, 55, 56, 57], 'Llovizna', 'lluvia'], [[61, 63, 65, 66, 67, 80, 81, 82], 'Lluvia', 'lluvia'], [[95, 96, 99], 'Tormenta', 'tormenta'],
 ]
-const describir = (c) => CODIGOS.find(([l]) => l.includes(c)) || [[], 'Variable', '🌤️']
+const describir = (c) => CODIGOS.find(([l]) => l.includes(c)) || [[], 'Variable', 'luna-nube']
+function IconoClima({ tipo }) {
+  const luna = <path d="M30 6a12 12 0 1 0 12 15A10 10 0 0 1 30 6z" fill="#ffd27a" />
+  const nube = (x = 0, y = 0) => <path transform={`translate(${x} ${y})`} d="M14 40h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2A7 7 0 0 0 14 40z" fill="#9fd4ff" stroke="#5aaefc" strokeWidth="1.5" />
+  return (
+    <svg viewBox="0 0 52 52" width="44" height="44">
+      {(tipo === 'luna' || tipo === 'luna-nube') && luna}
+      {tipo !== 'luna' && nube(tipo === 'luna-nube' ? 2 : 0, tipo === 'luna-nube' ? 4 : 0)}
+      {tipo === 'lluvia' && <path d="M18 44l-2 5M26 44l-2 5M34 44l-2 5" stroke="#5aaefc" strokeWidth="2.2" strokeLinecap="round" />}
+      {tipo === 'tormenta' && <path d="M27 41l-5 7h5l-3 6" fill="none" stroke="#ffd27a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />}
+    </svg>
+  )
+}
 export function Clima() {
   const [dato, setDato] = useState(null)
   const [estado, setEstado] = useState('cargando')
@@ -110,13 +98,13 @@ export function Clima() {
       setEstado('ok')
     }).catch(() => setEstado('pronto'))
   }, [])
-  const [, texto, icono] = dato ? describir(dato.codigo) : [[], '', '🌙']
+  const [, texto, icono] = dato ? describir(dato.codigo) : [[], '', 'luna-nube']
   const consejo = dato
     ? [dato.temp <= 15 && 'Trae un abrigo, la noche estará fresca.', dato.lluvia >= 40 && 'Podría llover: un paraguas no está de más.'].filter(Boolean).join(' ') || '¡Noche perfecta para celebrar!'
     : 'Las noches en Quito suelen ser frescas (10 a 14 °C): trae un abrigo.'
   return (
     <div className="clima" aria-live="polite">
-      <span className="clima-ico" aria-hidden="true">{icono}</span>
+      <span className="clima-ico" aria-hidden="true"><IconoClima tipo={icono} /></span>
       <div>
         <p className="clima-tit">Clima para la noche del 26</p>
         {estado === 'ok' ? (
@@ -173,82 +161,5 @@ export function Engranajes({ now }) {
         <b>{pct.toFixed(listo ? 0 : 2)} %</b>
       </div>
     </div>
-  )
-}
-
-/* ---------- Copa de brindis que se llena ---------- */
-export function Brindis({ now }) {
-  const fin = fechaFiesta()
-  const pct = Math.min(100, Math.max(0, ((now - INICIO_BARRA) / (fin - INICIO_BARRA)) * 100))
-  const llena = pct >= 100
-  // Interior de la copa: de y=18 (borde) a y=92 (fondo)
-  const top = 92 - (74 * pct) / 100
-  const burbujas = [[38, 0], [50, 1.1], [60, 0.5], [45, 1.7], [56, 2.3], [42, 2.9]]
-  return (
-    <div className={llena ? 'brindis llena' : 'brindis'} role="group" aria-label={`La copa del brindis está al ${Math.floor(pct)} por ciento`}>
-      <svg viewBox="0 0 100 170" className="copa" aria-hidden="true">
-        <defs>
-          <clipPath id="copa-int"><path d="M22 18 H78 L72 70 Q66 92 50 94 Q34 92 28 70 Z" /></clipPath>
-          <linearGradient id="champ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe7a3" /><stop offset="1" stopColor="#e0a93a" /></linearGradient>
-        </defs>
-        <g clipPath="url(#copa-int)">
-          <rect x="0" y={top} width="100" height="100" fill="url(#champ)" />
-          <path d={`M0 ${top} Q25 ${top - 3} 50 ${top} T100 ${top} V${top + 4} H0Z`} fill="#fff5d6" opacity=".7" className="espuma" />
-          {pct > 3 && burbujas.map(([x, d], i) => (
-            <circle key={i} cx={x} cy="90" r={1.4 + (i % 3) * 0.6} fill="#fff" opacity=".8" className="burbuja" style={{ animationDelay: `${d}s`, '--alto': `${Math.max(6, 90 - top)}px` }} />
-          ))}
-        </g>
-        <path d="M22 18 H78 L72 70 Q66 92 50 94 Q34 92 28 70 Z" fill="rgba(219,234,254,.08)" stroke="#dbeafe" strokeWidth="2.2" strokeLinejoin="round" />
-        <path d="M30 24 L27 52" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".45" />
-        <path d="M50 94 V150 M32 154 Q50 146 68 154" stroke="#dbeafe" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-      </svg>
-      <div className="brindis-txt">
-        <p className="brindis-tit">{llena ? '¡Salud! La copa está llena' : 'Llenando la copa para el brindis…'}</p>
-        <p className="brindis-pct"><b>{pct.toFixed(llena ? 0 : 2)} %</b></p>
-        <p className="brindis-sub">{llena ? 'Hoy brindamos juntos por este título 🥂' : 'Cada día se llena un poco más. El 26 a las 7 p. m. estará lista para brindar contigo.'}</p>
-      </div>
-    </div>
-  )
-}
-
-/* ---------- Pide tu canción (llega por WhatsApp) ---------- */
-const GENEROS = ['Reguetón', 'Salsa', 'Bachata', 'Merengue', 'Rock en español', 'Electrónica', 'Cumbia', 'Pop']
-export function PideCancion({ icono }) {
-  const invitado = (() => { try { return (new URLSearchParams(location.search).get('para') || '').trim().slice(0, 40) } catch { return '' } })()
-  const [cancion, setCancion] = useState('')
-  const [artista, setArtista] = useState('')
-  const [genero, setGenero] = useState('')
-  const [enviado, setEnviado] = useState(false)
-  const valido = cancion.trim().length > 0 || genero
-  const texto = [
-    `¡Hola, ${CONFIG.nombre}! 🎓${invitado ? ` Soy ${invitado}.` : ''}`,
-    'Para tu fiesta de grado quiero bailar:',
-    cancion.trim() && `🎵 ${cancion.trim()}${artista.trim() ? ` – ${artista.trim()}` : ''}`,
-    genero && `Y que no falte: ${genero} 💃`,
-  ].filter(Boolean).join('\n')
-  const num = (CONFIG.whatsapp || '').replace(/\D/g, '')
-  const url = `https://wa.me/${num}?text=${encodeURIComponent(texto)}`
-  return (
-    <form className="cancion" onSubmit={(e) => { e.preventDefault(); if (!valido) return; window.open(url, '_blank', 'noopener'); setEnviado(true) }}>
-      <div className="cancion-head">
-        <span className="cancion-disco" aria-hidden="true"><i /></span>
-        <div>
-          <p className="cancion-tit">Pide tu canción</p>
-          <p className="cancion-sub">¿Qué no puede faltar en la pista? Dímelo y la pongo en la lista de la fiesta.</p>
-        </div>
-      </div>
-      <div className="cancion-campos">
-        <label><span>Canción</span><input value={cancion} onChange={(e) => setCancion(e.target.value)} placeholder="Ej.: La Bicicleta" maxLength={80} /></label>
-        <label><span>Artista <em>(opcional)</em></span><input value={artista} onChange={(e) => setArtista(e.target.value)} placeholder="Ej.: Carlos Vives y Shakira" maxLength={80} /></label>
-      </div>
-      <p className="cancion-gen-tit">O elige un ritmo que no puede faltar</p>
-      <div className="cancion-gen" role="group" aria-label="Ritmos">
-        {GENEROS.map((g) => (
-          <button type="button" key={g} className={genero === g ? 'chip on' : 'chip'} aria-pressed={genero === g} onClick={() => setGenero(genero === g ? '' : g)}>{g}</button>
-        ))}
-      </div>
-      <button className="btn primary cancion-btn" type="submit" disabled={!valido}>{icono} Enviar mi canción</button>
-      {enviado && <p className="cancion-ok">¡Gracias! Ya está en camino 🎶</p>}
-    </form>
   )
 }

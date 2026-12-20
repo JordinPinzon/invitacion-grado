@@ -332,7 +332,7 @@ function Marquee() {
         <p className="date-meta">{horaTexto()} · {CONFIG.lugar}</p>
         <a className="btn primary" href={calendarUrl()} target="_blank" rel="noopener"><Icon.calendar /> Agregar al calendario</a>
       </div>
-      <p className="date-hint">Psst… toca el 26 🎉</p>
+      <p className="date-hint">Psst… toca el 26</p>
       <div className="date-extras">
         <Engranajes now={now} />
         <Clima />

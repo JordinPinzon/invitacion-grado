@@ -57,11 +57,11 @@ export function Ranking({ juego, resultado, formato = (p) => p, unidad = 'pts' }
   }, [resultado]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const yo = nombre.trim().toLowerCase()
-  const medallas = ['🥇', '🥈', '🥉']
+  const medallas = ['oro', 'plata', 'bronce']
   return (
     <aside className="ranking" aria-label="Ranking de invitados">
       <div className="ranking-head">
-        <p className="ranking-tit">🏆 Ranking de invitados</p>
+        <p className="ranking-tit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="#ffd27a" /><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" fill="none" stroke="#e0a93a" strokeWidth="1.6" /><path d="M12 14v3" stroke="#e0a93a" strokeWidth="2" /><rect x="8" y="17" width="8" height="3" rx=".5" fill="#e0a93a" /></svg>Ranking de invitados</p>
         {estado === 'guardando' && <span className="ranking-est">Guardando…</span>}
         {estado === 'ok' && <span className="ranking-est ok">¡Puntaje guardado!</span>}
         {estado === 'error' && <span className="ranking-est err">No se pudo guardar. Intenta de nuevo.</span>}
@@ -79,7 +79,7 @@ export function Ranking({ juego, resultado, formato = (p) => p, unidad = 'pts' }
           <ol className="ranking-lista">
             {top.map((f, i) => (
               <li key={f.nombre + i} className={f.nombre.trim().toLowerCase() === yo ? 'yo' : ''}>
-                <span className="pos">{medallas[i] || i + 1}</span>
+                <span className={`pos ${medallas[i] || ''}`}>{i + 1}</span>
                 <span className="nom">{f.nombre}{f.nombre.trim().toLowerCase() === yo && <em> (tú)</em>}</span>
                 <b>{formato(f.puntaje)} <small>{unidad}</small></b>
               </li>

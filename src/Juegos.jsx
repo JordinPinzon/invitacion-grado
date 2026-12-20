@@ -40,6 +40,12 @@ function dibujarBug(ctx, x, y, s, t) {
   ctx.restore()
 }
 
+function MiniBirrete() {
+  return <svg className="mini" viewBox="0 0 40 32" aria-hidden="true"><path d="M2 12 20 4l18 8-18 8z" fill="#1b56a6" /><path d="M10 16v8c5 4 15 4 20 0v-8l-10 4z" fill="#123f80" /><path d="M20 12l13 4v10" fill="none" stroke="#ffd27a" strokeWidth="1.8" /><rect x="31.5" y="25" width="3" height="5" fill="#ffd27a" /></svg>
+}
+function MiniDiploma() {
+  return <svg className="mini" viewBox="0 0 40 32" aria-hidden="true"><rect x="5" y="9" width="30" height="12" rx="2" fill="#eef3fa" /><ellipse cx="5" cy="15" rx="3" ry="6" fill="#d6e1ef" /><ellipse cx="35" cy="15" rx="3" ry="6" fill="#d6e1ef" /><rect x="18" y="9" width="4" height="12" fill="#e04848" /><circle cx="20" cy="24" r="4" fill="#e0a93a" /></svg>
+}
 function Marcador({ items }) {
   return <div className="mem-marcador">{items.map(([l, v]) => <span key={l}><small>{l}</small><b>{v}</b></span>)}</div>
 }
@@ -134,9 +140,9 @@ function AtrapaBirretes({ onFin }) {
             {fase === 'inicio' ? (
               <>
                 <ul className="juego-reglas">
-                  <li>🎓 Birrete <b>+1</b></li>
-                  <li>📜 Diploma <b>+3</b></li>
-                  <li>🐛 Bug <b className="neg">−3</b></li>
+                  <li><MiniBirrete /> Birrete <b>+1</b></li>
+                  <li><MiniDiploma /> Diploma <b>+3</b></li>
+                  <li><span className="mini"><BugSvg /></span> Bug <b className="neg">−3</b></li>
                 </ul>
                 <p className="juego-ayuda">Usa el dedo, el mouse o las flechas del teclado.</p>
               </>
@@ -144,7 +150,7 @@ function AtrapaBirretes({ onFin }) {
               <>
                 <p className="juego-fin">{nuevo ? '¡Nuevo récord!' : '¡Se acabó el tiempo!'}</p>
                 <p className="juego-pts"><b>{puntos}</b> puntos</p>
-                <p className="juego-ayuda">{puntos >= 40 ? 'Nivel: Ingeniero senior 🎓' : puntos >= 20 ? 'Nivel: Ingeniero en práctica' : 'Nivel: Primer semestre. ¡Inténtalo otra vez!'}</p>
+                <p className="juego-ayuda">{puntos >= 40 ? 'Nivel: Ingeniero senior' : puntos >= 20 ? 'Nivel: Ingeniero en práctica' : 'Nivel: Primer semestre. ¡Inténtalo otra vez!'}</p>
               </>
             )}
             <button className="btn primary" type="button" onClick={jugar}>{fase === 'inicio' ? 'Jugar' : 'Jugar otra vez'}</button>
@@ -248,7 +254,7 @@ function CazaBugs({ onFin }) {
               <>
                 <p className="juego-fin">{nuevo ? '¡Nuevo récord!' : 'Fin del sprint'}</p>
                 <p className="juego-pts"><b>{puntos}</b> bugs arreglados</p>
-                <p className="juego-ayuda">{escapados === 0 ? 'Cero bugs en producción. ¡Impecable! 🎓' : `${escapados} se fueron a producción… ${puntos >= 30 ? 'pero igual eres senior.' : '¡a por la revancha!'}`}</p>
+                <p className="juego-ayuda">{escapados === 0 ? 'Cero bugs en producción. ¡Impecable!' : `${escapados} se fueron a producción… ${puntos >= 30 ? 'pero igual eres senior.' : '¡a por la revancha!'}`}</p>
               </>
             )}
             <button className="btn primary" type="button" onClick={jugar}>{fase === 'inicio' ? 'Empezar' : 'Jugar otra vez'}</button>
@@ -260,10 +266,11 @@ function CazaBugs({ onFin }) {
 }
 
 /* ---------- Pestaña de juegos ---------- */
+const L = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }
 const LISTA = [
-  ['memoria', 'Memoria de ingeniero', '🧠', 'Encuentra las 8 parejas'],
-  ['birretes', 'Atrapa los birretes', '🎓', '30 segundos de reflejos'],
-  ['bugs', 'Caza los bugs', '🐛', 'Depura antes que escapen'],
+  ['memoria', 'Memoria de ingeniero', <svg key="m" viewBox="0 0 24 24" {...L}><rect x="3" y="5" width="8" height="11" rx="1.5" transform="rotate(-8 7 10.5)" /><rect x="12" y="6" width="8" height="11" rx="1.5" transform="rotate(8 16 11.5)" /><path d="M14.5 10.5l1.5 1.5 2.5-3" /></svg>, 'Encuentra las 8 parejas'],
+  ['birretes', 'Atrapa los birretes', <svg key="b" viewBox="0 0 24 24" {...L}><path d="M12 5 22 9.5 12 14 2 9.5Z" /><path d="M6 11.5v4c3 2.3 9 2.3 12 0v-4M19 10.5v5" /></svg>, '30 segundos de reflejos'],
+  ['bugs', 'Caza los bugs', <svg key="g" viewBox="0 0 24 24" {...L}><ellipse cx="12" cy="13.5" rx="4.5" ry="5.5" /><path d="M12 8v11M9.5 6.5 8 4.5M14.5 6.5 16 4.5M7.5 11H4M7.5 15H4.5M16.5 11H20M16.5 15h3" /><circle cx="12" cy="7.5" r="2.2" /></svg>, 'Depura antes que escapen'],
 ]
 const fmtSeg = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 export function Juegos() {
