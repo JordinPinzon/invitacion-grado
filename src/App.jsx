@@ -4,7 +4,7 @@ import { useNow, useReveal, useCountUp, reducedMotion } from './hooks.js'
 import { CapArt, LogoMark, Icon } from './Art.jsx'
 import Admin from './Admin.jsx'
 import { CardOnly } from './Tarjeta.jsx'
-import { MemoriaIngeniero } from './Juego.jsx'
+import { Juegos } from './Juegos.jsx'
 import { lanzarConfeti, estadoFiesta, Engranajes, Clima } from './Extras.jsx'
 
 const PERSONAS = (() => { try { return Math.min(30, Math.max(1, parseInt(new URLSearchParams(location.search).get('n'), 10) || 1)) } catch { return 1 } })()
@@ -32,6 +32,7 @@ const SECCIONES = [
   ['cuenta', 'Cuenta regresiva', Icon.clock],
   ['detalles', 'Detalles', Icon.calendar],
   ['llegar', 'Cómo llegar', Icon.pin],
+  ['juegos', 'Juegos', Icon.game],
 ]
 const SECC = SECCIONES
 
@@ -336,7 +337,6 @@ function Marquee() {
         <Engranajes now={now} />
         <Clima />
       </div>
-      <MemoriaIngeniero />
     </section>
   )
 }
@@ -544,6 +544,7 @@ export function Invitation({ guest, personas = 1, grupo = '', embedded = false }
         {view === 'cuenta' && <><Countdown /><Marquee /></>}
         {view === 'detalles' && <Details />}
         {view === 'llegar' && <ComoLlegar />}
+        {view === 'juegos' && <Juegos />}
       </main>
       <NextBar view={view} setView={setView} />
       <Footer />

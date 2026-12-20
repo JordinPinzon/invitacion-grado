@@ -212,8 +212,8 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
 .nextbar .btn svg{width:18px;height:18px}
 .footer{margin-top:56px}
 @media(max-width:900px){
-  .nav-btns{position:fixed;left:10px;right:10px;bottom:10px;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;border-radius:22px;background:rgba(9,24,46,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px -10px rgba(0,0,0,.7),inset 0 0 0 1px var(--line);z-index:60}
-  .nav-btns button{flex-direction:column;justify-content:center;gap:4px;min-height:58px;padding:4px 2px;border:0;border-radius:16px;background:none;font-size:12px;line-height:1.15;text-align:center}
+  .nav-btns{position:fixed;left:10px;right:10px;bottom:10px;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px;border-radius:22px;background:rgba(9,24,46,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px -10px rgba(0,0,0,.7),inset 0 0 0 1px var(--line);z-index:60}
+  .nav-btns button{flex-direction:column;justify-content:center;gap:4px;min-height:58px;padding:4px 2px;border:0;border-radius:16px;background:none;font-size:11px;line-height:1.15;text-align:center}
   .nav-btns button svg{width:22px;height:22px}
   .footer{padding-bottom:110px}
 }
@@ -529,3 +529,32 @@ button.date-num:focus-visible{outline:3px solid var(--hl);outline-offset:6px;bor
 @media(max-width:520px){.mem-marcador span{min-width:58px;padding:5px 6px}}
 @media(prefers-reduced-motion:reduce){.mem-carta{transition:none}}
 .mem-grid{max-width:520px;margin-inline:auto}
+/* ===== pestaña juegos ===== */
+.juegos-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:24px 0 6px}
+.jtab{display:flex;gap:12px;align-items:center;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid rgba(90,174,252,.3);background:rgba(10,26,51,.6);color:#dbeafe;cursor:pointer;font:inherit;min-height:64px;transition:border-color .2s,transform .2s,background .2s}
+.jtab:hover{transform:translateY(-2px);border-color:#5aaefc}
+.jtab.on{border-color:#ffd27a;background:linear-gradient(160deg,rgba(224,169,58,.18),rgba(10,26,51,.7));box-shadow:0 0 0 1px rgba(255,210,122,.4)}
+.jtab-ico{font-size:28px}
+.jtab b{display:block;font-size:15px;color:#eef3fa}
+.jtab small{color:var(--soft);font-size:12.5px}
+.juegos-zona{display:grid;justify-items:center}
+.juegos-zona .memoria{margin-top:12px}
+.juego-area,.bugs-area{position:relative;margin:16px auto 0;max-width:520px;border-radius:14px;overflow:hidden;border:1px solid rgba(90,174,252,.3);background:#071526}
+.juego-canvas{display:block;width:100%;height:auto;aspect-ratio:360/420;touch-action:none;cursor:grab}
+.bugs-area{aspect-ratio:360/420;background-image:linear-gradient(rgba(90,174,252,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(90,174,252,.08) 1px,transparent 1px);background-size:24px 24px;background-color:#071526;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.bug{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border:0;padding:0;background:none;cursor:pointer;transform:rotate(var(--r));animation:bugin .25s ease-out,buggy .5s ease-in-out infinite alternate}
+.bug svg{width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.bug.oro svg{filter:drop-shadow(0 0 10px rgba(255,210,122,.8))}
+@keyframes bugin{from{scale:.2;opacity:0}}
+@keyframes buggy{to{translate:3px -3px}}
+.bug-pop{position:absolute;transform:translate(-50%,-50%);font:800 15px "Roboto Slab",serif;color:#ffd27a;pointer-events:none;white-space:nowrap;animation:pop .7s ease-out forwards}
+@keyframes pop{to{transform:translate(-50%,-160%);opacity:0}}
+.juego-capa{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:20px;text-align:center;background:rgba(6,16,31,.78);backdrop-filter:blur(2px)}
+.juego-capa p{margin:0}
+.juego-reglas{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:17px;color:#eef3fa}
+.juego-reglas b{color:#ffd27a}.juego-reglas b.neg{color:#ff7a7a}
+.juego-fin{font:800 24px "Roboto Slab",serif;color:#ffd27a}
+.juego-pts{color:#eef3fa;font-size:16px}.juego-pts b{font:800 40px "Roboto Slab",serif}
+.juego-ayuda{color:var(--soft);font-size:14px;max-width:24em}
+@media(prefers-reduced-motion:reduce){.bug{animation:none}}
+@media(max-width:600px){.juegos-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.jtab{flex-direction:column;text-align:center;gap:4px;padding:10px 6px}.jtab small{display:none}.jtab b{font-size:12.5px}.jtab-ico{font-size:24px}}
