@@ -5,18 +5,18 @@ import { Invitation, AnimName } from './App.jsx'
 
 // ---------- datos (se guardan en este navegador) ----------
 const KEY = 'invitados'
-const GRUPOS = ['Familia', 'Amigos', 'Universidad', 'Trabajo', 'Otro']
+const GRUPOS = ['Familia', 'Amigos', 'Universidad', 'Trabajo']
 const nuevoId = () => Math.random().toString(36).slice(2, 10)
 
 function leer() {
   try {
     const l = JSON.parse(localStorage.getItem(KEY) || '[]')
-    return l.map((x) => ({ id: x.id || nuevoId(), nombre: x.nombre, grupo: x.grupo || 'Otro', creada: x.creada || new Date().toISOString(), enviada: !!x.enviada, personas: Math.max(1, x.personas | 0 || 1) }))
+    return l.map((x) => ({ id: x.id || nuevoId(), nombre: x.nombre, grupo: GRUPOS.includes(x.grupo) ? x.grupo : 'Familia', creada: x.creada || new Date().toISOString(), enviada: !!x.enviada, personas: Math.max(1, x.personas | 0 || 1) }))
   } catch { return [] }
 }
 function guardar(l) { try { localStorage.setItem(KEY, JSON.stringify(l)) } catch { /* sin almacenamiento */ } }
 
-export const enlacePara = (nombre, n = 1, g = '') => CONFIG.urlSitio + '?para=' + encodeURIComponent(nombre.trim()) + (n > 1 ? '&n=' + n : '') + (g && g !== 'Otro' ? '&g=' + encodeURIComponent(g) : '')
+export const enlacePara = (nombre, n = 1, g = '') => CONFIG.urlSitio + '?para=' + encodeURIComponent(nombre.trim()) + (n > 1 ? '&n=' + n : '') + (g ? '&g=' + encodeURIComponent(g) : '')
 export const mensajePara = (nombre, n = 1, g = '') =>
   `¡Hola ${nombre.trim()}! Te invito a celebrar mi grado como ${CONFIG.titulo} el ${CONFIG.fechaTexto.toLowerCase()} a las ${(CONFIG.hora || 'hora por confirmar').replace(/\.$/, '')}.${n > 1 ? ` La invitación es para ${n} personas.` : ''} Aquí está tu invitación: ${enlacePara(nombre, n, g)}`
 const waPara = (inv) => `https://wa.me/?text=${encodeURIComponent(mensajePara(inv.nombre, inv.personas, inv.grupo))}`
