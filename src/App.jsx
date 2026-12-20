@@ -5,6 +5,7 @@ import { CapArt, LogoMark, Icon } from './Art.jsx'
 import Admin from './Admin.jsx'
 
 const PERSONAS = (() => { try { return Math.min(30, Math.max(1, parseInt(new URLSearchParams(location.search).get('n'), 10) || 1)) } catch { return 1 } })()
+const GRUPO = (() => { try { return new URLSearchParams(location.search).get('g') || '' } catch { return '' } })()
 const INVITADO = (() => { try { return (new URLSearchParams(location.search).get('para') || '').trim().slice(0, 40) } catch { return '' } })()
 // Nombre del invitado que aparece letra por letra, con brillo
 export function AnimName({ name }) {
@@ -137,7 +138,20 @@ const BASE_SLIDES = [
   { eyebrow: 'Fecha del evento', a: 'Sábado ', b: '26 de diciembre', p: () => `${horaTexto()} · ${CONFIG.lugar}. Guarda la fecha en tu calendario para no olvidarla.`, cta: ['Agregar al calendario', 'cal'] },
   { eyebrow: 'Ubicación', a: 'Nos vemos en ', b: () => CONFIG.lugar.replace(/^Mi /, 'mi '), p: 'Toca el botón y abre la ubicación exacta en Google Maps para llegar sin perderte.', cta: ['Cómo llegar', 'mapa'] },
 ]
-const slidesPara = (guest, pers = 1) => guest ? [{ eyebrow: 'Invitación especial', a: '', b: '', name: guest, p: pers > 1 ? `Ustedes son parte de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es para ${pers} personas y me encantaría verlos a todos.` : `Tú eres una de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es solo para ti.`, cta: ['Ver detalles', '#detalles'] }, ...BASE_SLIDES] : BASE_SLIDES
+// Texto de la portada según el grupo del invitado: [singular, plural]
+const TEXTO_GRUPO = {
+  Amigos: ['Estuviste en las buenas, en las malas y en las noches de estudio. Ahora toca celebrar, ¡y no puede ser sin ti!', 'Estuvieron en las buenas, en las malas y en las noches de estudio. Ahora toca celebrar, ¡y no puede ser sin ustedes!'],
+  Universidad: ['Fuiste parte de esta etapa y quiero que también seas parte de la celebración. ¡Por fin lo logramos!', 'Fueron parte de esta etapa y quiero que también sean parte de la celebración. ¡Por fin lo logramos!'],
+  Trabajo: ['Gracias por tu apoyo durante esta etapa. Me haría mucha ilusión que me acompañes a celebrar este logro.', 'Gracias por su apoyo durante esta etapa. Me haría mucha ilusión que me acompañen a celebrar este logro.'],
+}
+const textoPara = (grupo, pers) => {
+  const t = TEXTO_GRUPO[grupo]
+  if (t) return pers > 1 ? t[1] : t[0]
+  return pers > 1
+    ? `Ustedes son parte de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es para ${pers} personas y me encantaría verlos a todos.`
+    : `Tú eres una de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es solo para ti.`
+}
+const slidesPara = (guest, pers = 1, grupo = '') => guest ? [{ eyebrow: 'Invitación especial', a: '', b: '', name: guest, p: textoPara(grupo, pers), cta: ['Ver detalles', '#detalles'] }, ...BASE_SLIDES] : BASE_SLIDES
 const DUR = 6500
 
 function calendarUrl() {
@@ -151,8 +165,8 @@ function calendarUrl() {
     + '&location=' + encodeURIComponent(CONFIG.mapa || CONFIG.lugar)
 }
 
-function Hero({ guest, personas = 1, go: goView }) {
-  const SLIDES = slidesPara(guest, personas)
+function Hero({ guest, personas = 1, grupo = '', go: goView }) {
+  const SLIDES = slidesPara(guest, personas, grupo)
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const [tick, setTick] = useState(0)
@@ -402,7 +416,7 @@ const VISTAS = SECC.map((x) => x[0])
 const vistaDeHash = () => (VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio')
 
 // La invitación que recibe cada persona. "embedded" = vista previa dentro del administrador
-export function Invitation({ guest, personas = 1, embedded = false }) {
+export function Invitation({ guest, personas = 1, grupo = '', embedded = false }) {
   const [intro, setIntro] = useState(() => {
     if (embedded) return false
     try { return sessionStorage.getItem('intro-vista') !== '1' && !location.hash } catch { return true }
@@ -426,7 +440,7 @@ export function Invitation({ guest, personas = 1, embedded = false }) {
       {intro && <Intro onDone={done} />}
       <Nav view={view} setView={setView} />
       <main className="view" key={view + guest}>
-        {view === 'inicio' && <Hero guest={guest} personas={personas} go={setView} />}
+        {view === 'inicio' && <Hero guest={guest} personas={personas} grupo={grupo} go={setView} />}
         {view === 'cuenta' && <Countdown />}
         {view === 'detalles' && <Details />}
         {view === 'llegar' && <ComoLlegar />}
@@ -445,7 +459,7 @@ export default function App() {
     <>
       <Stars />
       <div className="glow" aria-hidden="true" />
-      {ES_ADMIN ? <Admin /> : <Invitation guest={INVITADO} personas={INVITADO ? PERSONAS : 1} />}
+      {ES_ADMIN ? <Admin /> : <Invitation guest={INVITADO} personas={INVITADO ? PERSONAS : 1} grupo={GRUPO} />}
     </>
   )
 }

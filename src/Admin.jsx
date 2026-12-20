@@ -16,10 +16,10 @@ function leer() {
 }
 function guardar(l) { try { localStorage.setItem(KEY, JSON.stringify(l)) } catch { /* sin almacenamiento */ } }
 
-export const enlacePara = (nombre, n = 1) => CONFIG.urlSitio + '?para=' + encodeURIComponent(nombre.trim()) + (n > 1 ? '&n=' + n : '')
-export const mensajePara = (nombre, n = 1) =>
-  `¡Hola ${nombre.trim()}! Te invito a celebrar mi grado como ${CONFIG.titulo} el ${CONFIG.fechaTexto.toLowerCase()} a las ${(CONFIG.hora || 'hora por confirmar').replace(/\.$/, '')}.${n > 1 ? ` La invitación es para ${n} personas.` : ''} Aquí está tu invitación: ${enlacePara(nombre, n)}`
-const waPara = (inv) => `https://wa.me/?text=${encodeURIComponent(mensajePara(inv.nombre, inv.personas))}`
+export const enlacePara = (nombre, n = 1, g = '') => CONFIG.urlSitio + '?para=' + encodeURIComponent(nombre.trim()) + (n > 1 ? '&n=' + n : '') + (g && g !== 'Otro' ? '&g=' + encodeURIComponent(g) : '')
+export const mensajePara = (nombre, n = 1, g = '') =>
+  `¡Hola ${nombre.trim()}! Te invito a celebrar mi grado como ${CONFIG.titulo} el ${CONFIG.fechaTexto.toLowerCase()} a las ${(CONFIG.hora || 'hora por confirmar').replace(/\.$/, '')}.${n > 1 ? ` La invitación es para ${n} personas.` : ''} Aquí está tu invitación: ${enlacePara(nombre, n, g)}`
+const waPara = (inv) => `https://wa.me/?text=${encodeURIComponent(mensajePara(inv.nombre, inv.personas, inv.grupo))}`
 const fechaCorta = (iso) => new Date(iso).toLocaleDateString('es', { day: 'numeric', month: 'short' })
 
 function CopyBtn({ text, label, className = 'btn ghost', onDone }) {
@@ -162,7 +162,7 @@ export default function Admin() {
                       <div className="row-actions">
                         <button className="mini" onClick={() => verVista(x.id)} aria-label={`Ver la invitación de ${x.nombre}`}><Icon.cap /></button>
                         <a className="mini wa-mini" href={waPara(x)} target="_blank" rel="noopener" onClick={() => marcar(x.id)} aria-label={`Enviar a ${x.nombre} por WhatsApp`}><Icon.whatsapp /></a>
-                        <CopyBtn text={enlacePara(x.nombre, x.personas)} label={`Copiar enlace de ${x.nombre}`} className="mini" />
+                        <CopyBtn text={enlacePara(x.nombre, x.personas, x.grupo)} label={`Copiar enlace de ${x.nombre}`} className="mini" />
                         <button className="mini" onClick={() => borrar(x)} aria-label={`Eliminar la invitación de ${x.nombre}`}><Icon.close /></button>
                       </div>
                     </li>
@@ -185,13 +185,13 @@ export default function Admin() {
                 </select>
                 <div className="pv-actions">
                   <a className="btn wa" href={waPara(actual)} target="_blank" rel="noopener" onClick={() => marcar(actual.id)}><Icon.whatsapp /> Enviar</a>
-                  <CopyBtn text={enlacePara(actual.nombre, actual.personas)} label="Copiar enlace" />
+                  <CopyBtn text={enlacePara(actual.nombre, actual.personas, actual.grupo)} label="Copiar enlace" />
                 </div>
               </>
             ) : <p className="hint">Crea una invitación para ver cómo la recibe tu invitado. Mientras tanto ves la versión general.</p>}
           </div>
           <div className="pv-frame">
-            <Invitation guest={actual?.nombre || ''} personas={actual?.personas || 1} embedded key={(actual?.id || 'general') + (actual?.personas || 1)} />
+            <Invitation guest={actual?.nombre || ''} personas={actual?.personas || 1} grupo={actual?.grupo || ''} embedded key={(actual?.id || 'general') + (actual?.personas || 1)} />
           </div>
         </div>
       )}
