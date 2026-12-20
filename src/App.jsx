@@ -79,20 +79,68 @@ function Stars() {
   const ref = useRef(null)
   useEffect(() => {
     const c = ref.current, ctx = c.getContext('2d')
-    let w, h, stars, raf
+    let w, h, stars, nodos, raf
     const still = reducedMotion()
+    const dpr = devicePixelRatio
+    const mouse = { x: -9999, y: -9999 }
     const size = () => {
-      w = c.width = innerWidth * devicePixelRatio
-      h = c.height = innerHeight * devicePixelRatio
-      stars = Array.from({ length: Math.round((innerWidth * innerHeight) / 9000) }, () => ({
-        x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.2 + 0.3) * devicePixelRatio,
-        a: Math.random(), s: Math.random() * 0.015 + 0.004,
+      w = c.width = innerWidth * dpr
+      h = c.height = innerHeight * dpr
+      stars = Array.from({ length: Math.round((innerWidth * innerHeight) / 14000) }, () => ({
+        x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.1 + 0.3) * dpr,
+        a: Math.random() * 6, s: Math.random() * 0.015 + 0.004,
+      }))
+      const n = Math.max(42, Math.min(90, Math.round((innerWidth * innerHeight) / 16000)))
+      nodos = Array.from({ length: n }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35 * dpr, vy: (Math.random() - 0.5) * 0.35 * dpr,
+        r: (Math.random() * 1.4 + 1.1) * dpr, oro: Math.random() < 0.18, f: Math.random() * 6,
       }))
     }
-    const dpr = devicePixelRatio
-    const chispas = Array.from({ length: 26 }, () => ({ x: Math.random() * innerWidth * dpr, y: Math.random() * innerHeight * dpr, v: (Math.random() * 0.4 + 0.15) * dpr, r: (Math.random() * 1.6 + 0.8) * dpr, f: Math.random() * 6 }))
+    const chispas = Array.from({ length: 14 }, () => ({ x: Math.random() * innerWidth * dpr, y: Math.random() * innerHeight * dpr, v: (Math.random() * 0.4 + 0.15) * dpr, r: (Math.random() * 1.6 + 0.8) * dpr, f: Math.random() * 6 }))
+    const D = (innerWidth < 700 ? 125 : 150) * dpr, DM = 200 * dpr
     const draw = () => {
       ctx.clearRect(0, 0, w, h)
+      for (const s of stars) {
+        s.a += s.s
+        ctx.globalAlpha = 0.25 + Math.abs(Math.sin(s.a)) * 0.5
+        ctx.fillStyle = '#dbeafe'
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill()
+      }
+      for (const n of nodos) {
+        n.x += n.vx; n.y += n.vy; n.f += 0.02
+        if (n.x < 0 || n.x > w) n.vx *= -1
+        if (n.y < 0 || n.y > h) n.vy *= -1
+        const dx = mouse.x - n.x, dy = mouse.y - n.y, dm = Math.hypot(dx, dy)
+        if (dm < DM && dm > 1) { n.x += dx / dm * 0.25 * dpr; n.y += dy / dm * 0.25 * dpr }
+      }
+      ctx.lineWidth = 1 * dpr
+      for (let i = 0; i < nodos.length; i++) {
+        const a = nodos[i]
+        for (let j = i + 1; j < nodos.length; j++) {
+          const b = nodos[j], d = Math.hypot(a.x - b.x, a.y - b.y)
+          if (d < D) {
+            ctx.globalAlpha = (1 - d / D) * 0.45
+            ctx.strokeStyle = a.oro && b.oro ? '#e0a93a' : '#5aaefc'
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke()
+          }
+        }
+        const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y)
+        if (dm < DM) {
+          ctx.globalAlpha = (1 - dm / DM) * 0.8
+          ctx.strokeStyle = '#7cc4ff'
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke()
+        }
+      }
+      for (const n of nodos) {
+        const pulso = 0.6 + Math.abs(Math.sin(n.f)) * 0.4
+        ctx.globalAlpha = 0.18 * pulso
+        ctx.fillStyle = n.oro ? '#ffd27a' : '#5aaefc'
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 3.2, 0, 7); ctx.fill()
+        ctx.globalAlpha = 0.95
+        ctx.fillStyle = n.oro ? '#ffd27a' : '#cfe7ff'
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7); ctx.fill()
+      }
       for (const c of chispas) {
         c.y += c.v; c.f += 0.03; c.x += Math.sin(c.f) * 0.3 * dpr
         if (c.y > h + 10) { c.y = -10; c.x = Math.random() * w }
@@ -100,18 +148,18 @@ function Stars() {
         ctx.fillStyle = '#ffd27a'
         ctx.beginPath(); ctx.moveTo(c.x, c.y - c.r * 2.2); ctx.lineTo(c.x + c.r * 0.6, c.y); ctx.lineTo(c.x, c.y + c.r * 2.2); ctx.lineTo(c.x - c.r * 0.6, c.y); ctx.closePath(); ctx.fill()
       }
-      for (const s of stars) {
-        s.a += s.s
-        ctx.globalAlpha = 0.35 + Math.abs(Math.sin(s.a)) * 0.6
-        ctx.fillStyle = '#dbeafe'
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill()
-      }
+      ctx.globalAlpha = 1
       if (!still) raf = requestAnimationFrame(draw)
     }
     size(); draw()
     const onR = () => { size(); if (still) draw() }
+    const onM = e => { mouse.x = e.clientX * dpr; mouse.y = e.clientY * dpr }
+    const onL = () => { mouse.x = mouse.y = -9999 }
     addEventListener('resize', onR)
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onR) }
+    addEventListener('pointermove', onM, { passive: true })
+    addEventListener('pointerdown', onM, { passive: true })
+    document.addEventListener('pointerleave', onL)
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onR); removeEventListener('pointermove', onM); removeEventListener('pointerdown', onM); document.removeEventListener('pointerleave', onL) }
   }, [])
   return <canvas className="stars" ref={ref} aria-hidden="true" />
 }
