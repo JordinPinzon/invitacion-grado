@@ -9,10 +9,10 @@ export const CONFIG = {
   // Fecha y hora de inicio: año, mes (0 = enero), día, hora, minuto
   inicio: [2026, 11, 26, 19, 0],
   duracionHoras: 5,
-  lugar: 'Mi casa',
+  lugar: 'Casa Nathy',
   mapa: 'https://maps.app.goo.gl/wcMNWFAZQkpPWUoH6',
   whatsapp: '', // número con indicativo y sin "+", ej. '573001234567'
-  zonaHoraria: 'America/Bogota',
+  zonaHoraria: 'America/Guayaquil',
 }
 
 export const horaTexto = () => CONFIG.hora || 'Hora por confirmar'
