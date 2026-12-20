@@ -23,7 +23,7 @@ export function AnimName({ name }) {
     </span>
   )
 }
-export const Marca = () => <span>Ing. de <b>Sistemas</b></span>
+export const Marca = () => <span>Ing. en <b>Sistemas</b></span>
 
 const SECCIONES = [
   ['inicio', 'Inicio', Icon.cap],
@@ -48,7 +48,7 @@ function Intro({ onDone, guest }) {
     <div className={`intro env-intro p${phase}`} role="dialog" aria-label="Invitación cerrada">
       <div className="env-head">
         <div className="intro-cap"><LogoMark size={52} /></div>
-        <p className="intro-name">Ing. de <span>Sistemas</span></p>
+        <p className="intro-name">Ing. en <span>Sistemas</span></p>
         <p className="intro-tag">Celebración de grado · 2026</p>
       </div>
       <button className="env" onClick={abrir} aria-label="Abrir la invitación">
@@ -152,7 +152,7 @@ function Nav({ view, setView }) {
 
 /* ---------- Hero en carrusel ---------- */
 const BASE_SLIDES = [
-  { eyebrow: 'Ingeniería de Sistemas', a: 'Lo logré: ya soy ', b: 'ingeniero de sistemas', p: 'Me haría muy feliz que me acompañes a celebrar mi grado. Tu presencia es muy importante para mí y no me imagino esta noche sin ti. Ven a compartir conmigo este momento tan especial, a brindar juntos y a celebrar este logro como se merece. ¡Te espero!', cta: ['Ver detalles', '#detalles'] },
+  { eyebrow: 'Ingeniería en Sistemas', a: 'Lo logré: ya soy ', b: 'ingeniero en sistemas', p: 'Me haría muy feliz que me acompañes a celebrar mi grado. Tu presencia es muy importante para mí y no me imagino esta noche sin ti. Ven a compartir conmigo este momento tan especial, a brindar juntos y a celebrar este logro como se merece. ¡Te espero!', cta: ['Ver detalles', '#detalles'] },
   { eyebrow: 'Estás invitado', a: 'Quiero celebrarlo ', b: 'contigo', p: 'Una noche para compartir en familia y entre amigos, con buena compañía y muchos recuerdos. Me encantaría que estés ahí.', cta: ['Ver la cuenta regresiva', '#cuenta'] },
   { eyebrow: 'Fecha del evento', a: 'Sábado ', b: '26 de diciembre', p: () => `${horaTexto()} · ${CONFIG.lugar}. Guarda la fecha en tu calendario para no olvidarla.`, cta: ['Agregar al calendario', 'cal'] },
   { eyebrow: 'Ubicación', a: 'Nos vemos en ', b: () => CONFIG.lugar.replace(/^Mi /, 'mi '), p: 'Toca el botón y abre la ubicación exacta en Google Maps para llegar sin perderte.', cta: ['Cómo llegar', 'mapa'] },
@@ -314,7 +314,7 @@ function Details() {
     { id: 'fecha', icon: Icon.calendar, label: 'Fecha y hora', title: CONFIG.fechaTexto, text: `${CONFIG.hora ? "Empieza a las " + CONFIG.hora.replace(/\.$/, "") : horaTexto()}. Te recomiendo agregarlo a tu calendario para recibir un recordatorio.`, items: ['Sábado', '26 de diciembre', horaTexto(), `Duración aprox. ${CONFIG.duracionHoras} horas`], action: ['Agregar al calendario', calendarUrl()] },
     { id: 'lugar', icon: Icon.pin, label: 'Ubicación', title: CONFIG.lugar, text: CONFIG.mapa ? 'Abre la ubicación en Google Maps y llega sin perderte.' : 'Pronto compartiré el enlace exacto de la ubicación aquí mismo.', items: ['Mi casa', 'Celebración en casa', 'Ambiente familiar', 'Ubicación en Google Maps'], action: CONFIG.mapa ? ['Cómo llegar', CONFIG.mapa] : null },
     { id: 'vestimenta', icon: Icon.shirt, label: 'Vestimenta', title: 'Vestimenta libre', text: 'No hay código de vestimenta. Ven con lo que te sientas a gusto.', items: ['Sin código de vestimenta', 'Ropa cómoda', 'Ven como eres', 'Lo importante es que vengas'] },
-    { id: 'motivo', icon: Icon.cap, label: 'El motivo', title: CONFIG.titulo, text: 'Celebramos el cierre de una etapa y el comienzo de otra: un nuevo ingeniero de sistemas está listo para producción.', items: ['Grado universitario', 'Ingeniería de Sistemas', 'Cierre de una etapa', 'Celebración con amigos y familia'] },
+    { id: 'motivo', icon: Icon.cap, label: 'El motivo', title: CONFIG.titulo, text: 'Celebramos el cierre de una etapa y el comienzo de otra: un nuevo ingeniero en sistemas está listo para producción.', items: ['Grado universitario', 'Ingeniería en Sistemas', 'Cierre de una etapa', 'Celebración con amigos y familia'] },
   ]
   const [cur, setCur] = useState(0)
   const btns = useRef([])

@@ -3,7 +3,7 @@
 // ======================================================
 export const CONFIG = {
   nombre: 'Jordin',
-  titulo: 'Ingeniero de Sistemas',
+  titulo: 'Ingeniero en Sistemas',
   fechaTexto: 'Sábado 26 de diciembre de 2026',
   hora: '7:00 p. m.',
   // Fecha y hora de inicio: año, mes (0 = enero), día, hora, minuto

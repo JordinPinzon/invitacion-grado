@@ -82,7 +82,7 @@ export default function Admin() {
   return (
     <div className="admin">
       <header className="adm-head">
-        <a className="brand" href="./?admin"><LogoMark size={40} /><span>Ing. de <b>Sistemas</b></span></a>
+        <a className="brand" href="./?admin"><LogoMark size={40} /><span>Ing. en <b>Sistemas</b></span></a>
         <div className="seg" role="tablist" aria-label="Pantallas del administrador">
           <button role="tab" aria-selected={pantalla === 'gestionar'} className={pantalla === 'gestionar' ? 'on' : ''} onClick={() => setPantalla('gestionar')}><Icon.user /> <span className="lg">Crear y gestionar</span><span className="sm">Gestionar</span></button>
           <button role="tab" aria-selected={pantalla === 'vista'} className={pantalla === 'vista' ? 'on' : ''} onClick={() => verVista(actual?.id ?? null)}><Icon.cap /> <span className="lg">Invitación generada</span><span className="sm">Invitación</span></button>
