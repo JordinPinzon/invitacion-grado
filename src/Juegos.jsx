@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { lanzarConfeti } from './Extras.jsx'
 import { MemoriaIngeniero } from './Juego.jsx'
+import { Ranking } from './Ranking.jsx'
 
 const leer = (k) => { try { return +localStorage.getItem(k) || 0 } catch { return 0 } }
 const guardar = (k, v) => { try { localStorage.setItem(k, String(v)) } catch { /* */ } }
@@ -43,7 +44,7 @@ function Marcador({ items }) {
   return <div className="mem-marcador">{items.map(([l, v]) => <span key={l}><small>{l}</small><b>{v}</b></span>)}</div>
 }
 
-function AtrapaBirretes() {
+function AtrapaBirretes({ onFin }) {
   const ref = useRef(null)
   const [fase, setFase] = useState('inicio')
   const [puntos, setPuntos] = useState(0)
@@ -106,7 +107,7 @@ function AtrapaBirretes() {
         ctx.globalAlpha = p.vida; ctx.fillStyle = p.color; ctx.font = '800 18px "Roboto Slab", serif'; ctx.fillText(p.txt, p.x, p.y); ctx.globalAlpha = 1
       }
       if (resta <= 0) {
-        setFase('fin'); setPuntos(g.pts)
+        setFase('fin'); setPuntos(g.pts); onFin?.(g.pts)
         if (g.pts > leer('record-birretes')) { guardar('record-birretes', g.pts); setRecord(g.pts); setNuevo(true); setTimeout(() => lanzarConfeti(), 200) }
         return
       }
@@ -169,7 +170,7 @@ function BugSvg({ oro }) {
   )
 }
 let idBug = 0
-function CazaBugs() {
+function CazaBugs({ onFin }) {
   const [fase, setFase] = useState('inicio')
   const [bugs, setBugs] = useState([])
   const [puntos, setPuntos] = useState(0)
@@ -195,7 +196,7 @@ function CazaBugs() {
         return vivos
       })
       if (resta <= 0) {
-        clearInterval(tick); clearTimeout(timer); setBugs([]); setFase('fin')
+        clearInterval(tick); clearTimeout(timer); setBugs([]); setFase('fin'); onFin?.(pts.current)
         if (pts.current > leer('record-bugs')) { guardar('record-bugs', pts.current); setRecord(pts.current); setNuevo(true); setTimeout(() => lanzarConfeti(), 200) }
       }
     }, 100)
@@ -264,8 +265,11 @@ const LISTA = [
   ['birretes', 'Atrapa los birretes', '🎓', '30 segundos de reflejos'],
   ['bugs', 'Caza los bugs', '🐛', 'Depura antes que escapen'],
 ]
+const fmtSeg = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 export function Juegos() {
   const [juego, setJuego] = useState('memoria')
+  const [resultado, setResultado] = useState(null)
+  const fin = (puntaje) => setResultado((r) => ({ puntaje, n: (r?.n || 0) + 1 }))
   return (
     <section id="juegos" className="section">
       <div className="wrap">
@@ -274,16 +278,17 @@ export function Juegos() {
         <p className="lead">Elige un juego, pon a prueba tu récord y reta a los demás invitados.</p>
         <div className="juegos-tabs" role="tablist" aria-label="Elige un juego">
           {LISTA.map(([id, nombre, ico, sub]) => (
-            <button key={id} role="tab" aria-selected={juego === id} className={juego === id ? 'jtab on' : 'jtab'} onClick={() => setJuego(id)}>
+            <button key={id} role="tab" aria-selected={juego === id} className={juego === id ? 'jtab on' : 'jtab'} onClick={() => { setJuego(id); setResultado(null) }}>
               <span className="jtab-ico" aria-hidden="true">{ico}</span>
               <span><b>{nombre}</b><small>{sub}</small></span>
             </button>
           ))}
         </div>
         <div className="juegos-zona" key={juego}>
-          {juego === 'memoria' && <MemoriaIngeniero />}
-          {juego === 'birretes' && <AtrapaBirretes />}
-          {juego === 'bugs' && <CazaBugs />}
+          {juego === 'memoria' && <MemoriaIngeniero onFin={fin} />}
+          {juego === 'birretes' && <AtrapaBirretes onFin={fin} />}
+          {juego === 'bugs' && <CazaBugs onFin={fin} />}
+          <Ranking juego={juego} resultado={resultado} formato={juego === 'memoria' ? fmtSeg : (p) => p} unidad={juego === 'memoria' ? 'min' : juego === 'bugs' ? 'bugs' : 'pts'} />
         </div>
       </div>
     </section>

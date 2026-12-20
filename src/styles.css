@@ -558,3 +558,22 @@ button.date-num:focus-visible{outline:3px solid var(--hl);outline-offset:6px;bor
 .juego-ayuda{color:var(--soft);font-size:14px;max-width:24em}
 @media(prefers-reduced-motion:reduce){.bug{animation:none}}
 @media(max-width:600px){.juegos-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.jtab{flex-direction:column;text-align:center;gap:4px;padding:10px 6px}.jtab small{display:none}.jtab b{font-size:12.5px}.jtab-ico{font-size:24px}}
+/* ===== ranking ===== */
+.ranking{width:min(760px,100%);margin-top:16px;background:linear-gradient(160deg,rgba(224,169,58,.14),rgba(6,16,31,.85));border:1px solid rgba(224,169,58,.45);border-radius:16px;padding:18px 20px;text-align:left}
+.ranking p{margin:0}
+.ranking-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.ranking-tit{font:800 19px "Roboto Slab",serif;color:#ffd27a}
+.ranking-est{font-size:13px;color:var(--soft)}.ranking-est.ok{color:#7cf29a}.ranking-est.err{color:#ff9a9a}
+.ranking-vacio{margin-top:10px!important;color:var(--soft);font-size:14px}
+.ranking-lista{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.ranking-lista li{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;background:rgba(10,26,51,.65);border:1px solid rgba(90,174,252,.18)}
+.ranking-lista li:nth-child(-n+3){border-color:rgba(224,169,58,.4)}
+.ranking-lista li.yo{background:rgba(90,174,252,.16);border-color:#5aaefc}
+.ranking-lista .pos{font:700 16px "Roboto Slab",serif;color:#9fd4ff;text-align:center}
+.ranking-lista .nom{color:#eef3fa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ranking-lista .nom em{font-style:normal;color:#5aaefc;font-size:13px}
+.ranking-lista b{font:700 16px "Roboto Slab",serif;color:#ffd27a;font-variant-numeric:tabular-nums}
+.ranking-lista b small{font:400 11px Inter,sans-serif;color:var(--soft)}
+.ranking-nombre{margin-top:12px;display:grid;gap:6px;font-size:14px;color:#dbeafe}
+.ranking-nombre div{display:flex;gap:8px}
+.ranking-nombre input{flex:1;min-width:0;background:rgba(6,16,31,.7);border:1px solid rgba(90,174,252,.35);border-radius:10px;color:#eef3fa;font:inherit;font-size:16px;padding:10px 12px;min-height:44px}

@@ -21,7 +21,7 @@ const barajar = () => {
 }
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
-export function MemoriaIngeniero() {
+export function MemoriaIngeniero({ onFin }) {
   const [mazo, setMazo] = useState(barajar)
   const [abiertas, setAbiertas] = useState([])
   const [hechas, setHechas] = useState([])
@@ -43,6 +43,7 @@ export function MemoriaIngeniero() {
     if (!gano) return
     setCorriendo(false)
     lanzarConfeti()
+    onFin?.(seg)
     if (!record || seg < record) { setRecord(seg); setNuevo(true); try { localStorage.setItem('record-memoria', String(seg)) } catch { /* */ } }
   }, [gano]) // eslint-disable-line react-hooks/exhaustive-deps
 
