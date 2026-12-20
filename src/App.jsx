@@ -125,8 +125,8 @@ function Nav({ view, setView }) {
 
 /* ---------- Hero en carrusel ---------- */
 const SLIDES = [
-  { eyebrow: 'Ingeniería de Sistemas', a: 'Lo logré: ya soy ', b: 'ingeniero de sistemas', p: 'Después de años de algoritmos, bases de datos y noches de depuración, el proyecto más importante por fin pasó a producción.', cta: ['Ver detalles', '#detalles'] },
-  { eyebrow: 'Estás invitado', a: 'Quiero celebrarlo ', b: 'contigo', p: 'Este logro también es de quienes me acompañaron en el camino. Me encantaría que estés ahí.', cta: ['Ver la cuenta regresiva', '#cuenta'] },
+  { eyebrow: 'Ingeniería de Sistemas', a: 'Lo logré: ya soy ', b: 'ingeniero de sistemas', p: 'Este logro no habría sido posible sin mi familia y mis amigos. Gracias por cada palabra de ánimo y cada abrazo en el camino; ahora quiero celebrarlo con ustedes.', cta: ['Ver detalles', '#detalles'] },
+  { eyebrow: 'Estás invitado', a: 'Quiero celebrarlo ', b: 'contigo', p: 'Una noche para compartir en familia y entre amigos, con buena compañía y muchos recuerdos. Me encantaría que estés ahí.', cta: ['Ver la cuenta regresiva', '#cuenta'] },
   { eyebrow: 'Fecha del evento', a: 'Sábado ', b: '26 de diciembre', p: () => `${horaTexto()} · ${CONFIG.lugar}. Guarda la fecha en tu calendario para no olvidarla.`, cta: ['Agregar al calendario', 'cal'] },
   { eyebrow: 'Ubicación', a: 'Nos vemos en ', b: () => CONFIG.lugar, p: 'Toca el botón y abre la ubicación exacta en Google Maps para llegar sin perderte.', cta: ['Cómo llegar', 'mapa'] },
 ]
