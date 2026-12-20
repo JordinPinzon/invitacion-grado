@@ -15,7 +15,7 @@ export const CONFIG = {
   direccion: '', // dirección escrita, ej. 'Calle X y Calle Y, casa 12'
   referencia: '', // ej. 'Frente al parque, portón negro'
   whatsapp: '', // número con indicativo y sin "+", ej. '573001234567'
-  rankingUrl: '', // URL de la aplicación web de Apps Script (ver apps-script/ranking.gs)
+  rankingUrl: 'https://script.google.com/macros/s/AKfycbyaKSMUQdjPfHC77Gg5glkzk_w0wtCytQqP7vVIBkzRafWaDvcV3kuLRH4oq1IOlBMGGg/exec', // URL de la aplicación web de Apps Script (ver apps-script/ranking.gs)
   zonaHoraria: 'America/Guayaquil',
   // Dirección pública del sitio: los enlaces personalizados apuntan aquí
   urlSitio: 'https://jordinpinzon.github.io/invitacion-grado/',
