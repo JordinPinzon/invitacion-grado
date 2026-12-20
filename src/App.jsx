@@ -3,12 +3,26 @@ import { CONFIG, horaTexto, fechaFiesta } from './config.js'
 import { useNow, useReveal, useCountUp, reducedMotion } from './hooks.js'
 import { CapArt, LogoMark, Icon } from './Art.jsx'
 
+const INVITADO = (() => { try { return (new URLSearchParams(location.search).get('para') || '').trim().slice(0, 40) } catch { return '' } })()
+// Nombre del invitado que aparece letra por letra, con brillo
+function AnimName({ name }) {
+  return (
+    <span className="guest-name" aria-label={name + ','}>
+      {[...(name + ',')].map((ch, i) => (
+        <span key={i} className="ch" aria-hidden="true" style={{ animationDelay: `${0.25 + i * 0.07}s` }}>{ch === ' ' ? '\u00a0' : ch}</span>
+      ))}
+    </span>
+  )
+}
+const Marca = () => <span>Ing. de <b>Sistemas</b></span>
+
 const SECCIONES = [
   ['inicio', 'Inicio', Icon.cap],
   ['cuenta', 'Cuenta regresiva', Icon.clock],
   ['detalles', 'Detalles', Icon.calendar],
-  ['confirmar', 'Confirmar', Icon.check],
+  ['invitar', 'Crear invitación', Icon.user],
 ]
+const SECC = INVITADO ? SECCIONES.filter((x) => x[0] !== 'invitar') : SECCIONES
 
 /* ---------- Intro: línea que vuela y revela el nombre ---------- */
 function Intro({ onDone }) {
@@ -34,8 +48,8 @@ function Intro({ onDone }) {
       </svg>
       <div className={`intro-brand ${phase >= 1 ? 'on' : ''}`}>
         <div className="intro-cap"><LogoMark size={64} /></div>
-        <p className="intro-name">{CONFIG.nombre}<span>.ing</span></p>
-        <p className="intro-tag">Build exitoso · {CONFIG.titulo}</p>
+        <p className="intro-name">Ing. de <span>Sistemas</span></p>
+        <p className="intro-tag">Build exitoso · Celebración de grado</p>
       </div>
       <button className="intro-skip" onClick={onDone}>Saltar intro</button>
     </div>
@@ -88,17 +102,17 @@ function Nav({ view, setView }) {
     const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
     if (!k) return
     e.preventDefault()
-    const nx = (n + k + SECCIONES.length) % SECCIONES.length
-    setView(SECCIONES[nx][0]); btns.current[nx]?.focus()
+    const nx = (n + k + SECC.length) % SECC.length
+    setView(SECC[nx][0]); btns.current[nx]?.focus()
   }
   return (
     <header className={`nav ${scrolled ? 'scrolled' : ''}`}>
       <button className="brand" onClick={() => setView('inicio')} aria-label="Ir al inicio">
         <LogoMark size={40} />
-        <span>{CONFIG.nombre}<b>.ing</b></span>
+        <Marca />
       </button>
       <div className="nav-btns" role="tablist" aria-label="Secciones">
-        {SECCIONES.map(([id, label, Ico], n) => (
+        {SECC.map(([id, label, Ico], n) => (
           <button key={id} ref={(el) => (btns.current[n] = el)} role="tab" aria-selected={view === id} tabIndex={view === id ? 0 : -1}
             className={view === id ? 'active' : ''} onClick={() => setView(id)} onKeyDown={(e) => key(e, n)}>
             <Ico /> <span>{label}</span>
@@ -112,10 +126,11 @@ function Nav({ view, setView }) {
 /* ---------- Hero en carrusel ---------- */
 const SLIDES = [
   { eyebrow: 'Ingeniería de Sistemas', a: 'Lo logré: ya soy ', b: 'ingeniero de sistemas', p: 'Después de años de algoritmos, bases de datos y noches de depuración, el proyecto más importante por fin pasó a producción.', cta: ['Ver detalles', '#detalles'] },
-  { eyebrow: 'Estás invitado', a: 'Quiero celebrarlo ', b: 'contigo', p: 'Este logro también es de quienes me acompañaron en el camino. Me encantaría que estés ahí.', cta: ['Confirmar asistencia', '#confirmar'] },
+  { eyebrow: 'Estás invitado', a: 'Quiero celebrarlo ', b: 'contigo', p: 'Este logro también es de quienes me acompañaron en el camino. Me encantaría que estés ahí.', cta: ['Ver la cuenta regresiva', '#cuenta'] },
   { eyebrow: 'Fecha del evento', a: 'Sábado ', b: '26 de diciembre', p: () => `${horaTexto()} · ${CONFIG.lugar}. Guarda la fecha en tu calendario para no olvidarla.`, cta: ['Agregar al calendario', 'cal'] },
-  { eyebrow: 'Confirma tu asistencia', a: 'Un clic y ', b: 'listo', p: 'Cuéntame si vienes y con cuántas personas. Te llevo directo a WhatsApp con el mensaje armado.', cta: ['Confirmar ahora', '#confirmar'] },
+  { eyebrow: 'Ubicación', a: 'Nos vemos en ', b: () => CONFIG.lugar, p: 'Toca el botón y abre la ubicación exacta en Google Maps para llegar sin perderte.', cta: ['Cómo llegar', 'mapa'] },
 ]
+if (INVITADO) SLIDES.unshift({ eyebrow: 'Invitación especial', a: '', b: '', name: INVITADO, p: `Tú eres una de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es solo para ti.`, cta: ['Ver detalles', '#detalles'] })
 const DUR = 6500
 
 function calendarUrl() {
@@ -145,11 +160,14 @@ function Hero() {
       onKeyDown={(e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1) }}>
       <div className="hero-grid">
         <div className="hero-copy" key={i} aria-live="polite">
+          {INVITADO && <p className="greet-chip">Hola, {INVITADO}</p>}
           <p className="eyebrow">{s.eyebrow}</p>
-          <h1>{s.a}<span className="hl">{s.b}</span></h1>
+          {s.name
+            ? <h1 className="guest-title"><AnimName name={s.name} /> te invito a <span className="hl">mi grado</span></h1>
+            : <h1>{s.a}<span className="hl">{typeof s.b === 'function' ? s.b() : s.b}</span></h1>}
           <p className="lead">{typeof s.p === 'function' ? s.p() : s.p}</p>
-          {s.cta[1] === 'cal'
-            ? <a className="link-arrow" href={calendarUrl()} target="_blank" rel="noopener">{s.cta[0]} <span>→</span></a>
+          {s.cta[1] === 'cal' || s.cta[1] === 'mapa'
+            ? <a className="link-arrow" href={s.cta[1] === 'cal' ? calendarUrl() : CONFIG.mapa} target="_blank" rel="noopener">{s.cta[0]} <span>→</span></a>
             : <a className="link-arrow" href={s.cta[1]}>{s.cta[0]} <span>→</span></a>}
           <ul className="bullets">
             <li>{CONFIG.fechaTexto}</li>
@@ -272,74 +290,78 @@ function Details() {
   )
 }
 
-/* ---------- Confirmación por WhatsApp ---------- */
-function RSVP() {
-  const [nombre, setNombre] = useState('')
-  const [asiste, setAsiste] = useState(true)
-  const [acomp, setAcomp] = useState(0)
-  const [msg, setMsg] = useState('')
-  const [err, setErr] = useState(false)
-  const [sent, setSent] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const texto = useMemo(() => {
-    const n = nombre.trim() || '(tu nombre)'
-    let t = asiste
-      ? `¡Hola ${CONFIG.nombre}! Soy ${n} y confirmo que asistiré a tu celebración de grado el ${CONFIG.fechaTexto.toLowerCase()}.` + (acomp ? ` Iré con ${acomp} acompañante${acomp > 1 ? 's' : ''}.` : '')
-      : `¡Hola ${CONFIG.nombre}! Soy ${n}. No podré asistir a tu celebración de grado, pero te felicito de corazón.`
-    if (msg.trim()) t += `\n\n${msg.trim()}`
-    return t
-  }, [nombre, asiste, acomp, msg])
-  const waUrl = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`
-  const submit = (e) => {
-    if (!nombre.trim()) { e.preventDefault(); setErr(true); document.getElementById('rsvp-nombre')?.focus(); return }
-    setSent(true)
-  }
+/* ---------- Crear invitación personalizada ---------- */
+const enlacePara = (nombre) => CONFIG.urlSitio + '?para=' + encodeURIComponent(nombre.trim())
+const mensajePara = (nombre) =>
+  `¡Hola ${nombre.trim()}! Te invito a celebrar mi grado como ${CONFIG.titulo} el ${CONFIG.fechaTexto.toLowerCase()} a las ${(CONFIG.hora || 'hora por confirmar').replace(/\.$/, '')}. Aquí está tu invitación: ${enlacePara(nombre)}`
+
+function leerLista() { try { return JSON.parse(localStorage.getItem('invitados') || '[]') } catch { return [] } }
+function guardarLista(l) { try { localStorage.setItem('invitados', JSON.stringify(l)) } catch { /* */ } }
+
+function CopyBtn({ text, label = 'Copiar enlace', className = 'btn ghost' }) {
+  const [ok, setOk] = useState(false)
   const copy = async () => {
-    try { await navigator.clipboard.writeText(texto); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* sin portapapeles */ }
+    try { await navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1800) } catch { /* sin portapapeles */ }
   }
+  return <button type="button" className={className} onClick={copy}>{ok ? <Icon.check /> : <Icon.copy />} {ok ? 'Copiado' : label}</button>
+}
+
+function Invitar() {
+  const [nombre, setNombre] = useState('')
+  const [lista, setLista] = useState(leerLista)
+  const n = nombre.trim()
+  const agregar = () => {
+    if (!n) return
+    const nueva = [{ nombre: n, fecha: new Date().toLocaleDateString('es') }, ...lista.filter((x) => x.nombre.toLowerCase() !== n.toLowerCase())]
+    setLista(nueva); guardarLista(nueva)
+  }
+  const quitar = (nom) => { const nueva = lista.filter((x) => x.nombre !== nom); setLista(nueva); guardarLista(nueva) }
   return (
-    <section id="confirmar" className="section">
+    <section id="invitar" className="section">
       <div className="wrap">
         <div className="split reveal">
           <div>
-            <p className="eyebrow">Confirmar asistencia</p>
-            <h2>¿Me acompañas <span className="hl">ese día?</span></h2>
+            <p className="eyebrow">Crear invitación</p>
+            <h2>Una invitación <span className="hl">para cada persona.</span></h2>
           </div>
-          <p className="lead">Completa tus datos y envíame la confirmación por WhatsApp. Solo toma unos segundos.</p>
+          <p className="lead">Escribe el nombre de quien vas a invitar. La página lo saludará por su nombre y te doy el enlace listo para enviar.</p>
         </div>
         <div className="rsvp reveal">
-          <div className="rsvp-form">
-            <label htmlFor="rsvp-nombre">Tu nombre</label>
-            <input id="rsvp-nombre" type="text" autoComplete="name" placeholder="Escribe tu nombre" value={nombre}
-              aria-invalid={err} onChange={(e) => { setNombre(e.target.value); setErr(false) }} />
-            {err && <p className="error">Escribe tu nombre para continuar.</p>}
-
-            <span className="label" id="lbl-asis">¿Vas a asistir?</span>
-            <div className="chips" role="radiogroup" aria-labelledby="lbl-asis">
-              <button type="button" role="radio" aria-checked={asiste} className={asiste ? 'on' : ''} onClick={() => setAsiste(true)}>Sí, ahí estaré</button>
-              <button type="button" role="radio" aria-checked={!asiste} className={!asiste ? 'on' : ''} onClick={() => setAsiste(false)}>No podré ir</button>
+          <form className="rsvp-form" onSubmit={(e) => { e.preventDefault(); agregar() }}>
+            <label htmlFor="inv-nombre">Nombre del invitado</label>
+            <input id="inv-nombre" type="text" autoComplete="off" placeholder="Ej. María" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+            <p className="hint">Así lo verá tu invitado al abrir el enlace:</p>
+            <div className="greet-prev">
+              <span className="greet-chip">Invitación especial</span>
+              <p><AnimName name={n || 'María'} key={n} /> te invito a <span className="hl">mi grado</span></p>
             </div>
-
-            {asiste && (<>
-              <span className="label" id="lbl-ac">Acompañantes</span>
-              <div className="stepper" role="group" aria-labelledby="lbl-ac">
-                <button type="button" onClick={() => setAcomp(Math.max(0, acomp - 1))} aria-label="Quitar acompañante"><Icon.minus /></button>
-                <output aria-live="polite">{acomp}</output>
-                <button type="button" onClick={() => setAcomp(Math.min(10, acomp + 1))} aria-label="Agregar acompañante"><Icon.plus /></button>
-              </div>
-            </>)}
-
-            <label htmlFor="rsvp-msg">Mensaje para el ingeniero <small>(opcional)</small></label>
-            <textarea id="rsvp-msg" placeholder="¡Felicitaciones!" value={msg} onChange={(e) => setMsg(e.target.value)} />
-          </div>
+          </form>
           <div className="rsvp-preview">
-            <p className="eyebrow">Vista previa del mensaje</p>
-            <div className="bubble">{texto}</div>
-            <a className="btn wa" href={waUrl} target="_blank" rel="noopener" onClick={submit}><Icon.whatsapp /> Enviar por WhatsApp</a>
-            <button className="btn ghost" type="button" onClick={copy}><Icon.copy /> {copied ? 'Copiado' : 'Copiar mensaje'}</button>
-            {sent && <p className="ok"><Icon.check /> Se abrió WhatsApp con tu mensaje. Solo falta que lo envíes.</p>}
+            <p className="eyebrow">Enlace personalizado</p>
+            <div className="linkbox">{n ? enlacePara(n) : 'Escribe un nombre para generar el enlace'}</div>
+            <div className="bubble">{n ? mensajePara(n) : 'Aquí verás el mensaje listo para enviar.'}</div>
+            <div className="actions">
+              <a className={`btn wa ${n ? '' : 'disabled'}`} aria-disabled={!n} href={n ? `https://wa.me/?text=${encodeURIComponent(mensajePara(n))}` : undefined} target="_blank" rel="noopener" onClick={agregar}><Icon.whatsapp /> Enviar por WhatsApp</a>
+              {n && <CopyBtn text={enlacePara(n)} />}
+              {n && <CopyBtn text={mensajePara(n)} label="Copiar mensaje" />}
+            </div>
           </div>
         </div>
+        {lista.length > 0 && (
+          <div className="inv-list reveal shown">
+            <p className="eyebrow">Invitaciones creadas en este dispositivo · {lista.length}</p>
+            <ul>
+              {lista.map((x) => (
+                <li key={x.nombre}>
+                  <span className="who"><b>{x.nombre}</b><small>{x.fecha}</small></span>
+                  <a className="mini" href={`https://wa.me/?text=${encodeURIComponent(mensajePara(x.nombre))}`} target="_blank" rel="noopener" aria-label={`Enviar a ${x.nombre} por WhatsApp`}><Icon.whatsapp /></a>
+                  <CopyBtn text={enlacePara(x.nombre)} label="Enlace" className="mini" />
+                  <button className="mini" onClick={() => quitar(x.nombre)} aria-label={`Quitar a ${x.nombre}`}><Icon.close /></button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   )
@@ -349,7 +371,7 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="wrap">
-        <a href="#inicio" className="brand"><LogoMark size={36} /><span>{CONFIG.nombre}<b>.ing</b></span></a>
+        <a href="#inicio" className="brand"><LogoMark size={36} /><Marca /></a>
         <p>{CONFIG.titulo} · {CONFIG.fechaTexto}</p>
       </div>
     </footer>
@@ -358,7 +380,7 @@ function Footer() {
 
 function NextBar({ view, setView }) {
   const i = VISTAS.indexOf(view)
-  const prev = SECCIONES[i - 1], next = SECCIONES[i + 1]
+  const prev = SECC[i - 1], next = SECC[i + 1]
   return (
     <div className="wrap nextbar">
       {prev ? <button className="btn ghost" onClick={() => setView(prev[0])}><Icon.left /> {prev[1]}</button> : <span />}
@@ -367,7 +389,7 @@ function NextBar({ view, setView }) {
   )
 }
 
-const VISTAS = SECCIONES.map((x) => x[0])
+const VISTAS = SECC.map((x) => x[0])
 const vistaDeHash = () => (VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio')
 
 export default function App() {
@@ -397,7 +419,7 @@ export default function App() {
         {view === 'inicio' && <Hero />}
         {view === 'cuenta' && <Countdown />}
         {view === 'detalles' && <Details />}
-        {view === 'confirmar' && <RSVP />}
+        {view === 'invitar' && <Invitar />}
       </main>
       <NextBar view={view} setView={setView} />
       <Footer />

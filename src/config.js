@@ -13,6 +13,8 @@ export const CONFIG = {
   mapa: 'https://maps.app.goo.gl/wcMNWFAZQkpPWUoH6',
   whatsapp: '', // número con indicativo y sin "+", ej. '573001234567'
   zonaHoraria: 'America/Guayaquil',
+  // Dirección pública del sitio: los enlaces personalizados apuntan aquí
+  urlSitio: 'https://jordinpinzon.github.io/invitacion-grado/',
 }
 
 export const horaTexto = () => CONFIG.hora || 'Hora por confirmar'
