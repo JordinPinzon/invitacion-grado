@@ -423,3 +423,6 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
 .env-letter>*{opacity:0;transition:opacity .4s .6s}
 .p1 .env-letter>*,.p2 .env-letter>*{opacity:1}
 @media(max-width:600px){.date-side{font-size:11px;letter-spacing:.16em}.date-card{margin-top:16px}}
+.intro-stars{position:absolute}
+.env-intro>*:not(.intro-stars){position:relative;z-index:1}
+.env-intro>.intro-skip{position:absolute}

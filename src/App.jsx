@@ -46,6 +46,7 @@ function Intro({ onDone, guest }) {
   }
   return (
     <div className={`intro env-intro p${phase}`} role="dialog" aria-label="Invitación cerrada">
+      <Stars className="stars intro-stars" />
       <div className="env-head">
         <div className="intro-cap"><LogoMark size={52} /></div>
         <p className="intro-name">Ing. en <span>Sistemas</span></p>
@@ -75,7 +76,7 @@ function Intro({ onDone, guest }) {
 }
 
 /* ---------- Fondo de estrellas ---------- */
-function Stars() {
+function Stars({ className = 'stars' }) {
   const ref = useRef(null)
   useEffect(() => {
     const c = ref.current, ctx = c.getContext('2d')
@@ -161,7 +162,7 @@ function Stars() {
     addEventListener('resize', onR)
     return () => { cancelAnimationFrame(raf); removeEventListener('resize', onR) }
   }, [])
-  return <canvas className="stars" ref={ref} aria-hidden="true" />
+  return <canvas className={className} ref={ref} aria-hidden="true" />
 }
 
 /* ---------- Menú con botones ---------- */
