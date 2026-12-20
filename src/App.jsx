@@ -79,67 +79,43 @@ function Stars() {
   const ref = useRef(null)
   useEffect(() => {
     const c = ref.current, ctx = c.getContext('2d')
-    let w, h, stars, nodos, raf
+    let w, h, stars, raf
     const still = reducedMotion()
     const dpr = devicePixelRatio
-    const mouse = { x: -9999, y: -9999 }
+    const COLORES = ['#ffd27a', '#e0a93a', '#5aaefc', '#9fd4ff', '#ffffff']
+    const cohetes = [], chispasF = [], flashes = []
+    let proximo = 600
     const size = () => {
       w = c.width = innerWidth * dpr
       h = c.height = innerHeight * dpr
-      stars = Array.from({ length: Math.round((innerWidth * innerHeight) / 14000) }, () => ({
-        x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.1 + 0.3) * dpr,
+      stars = Array.from({ length: Math.round((innerWidth * innerHeight) / 9000) }, () => ({
+        x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.2 + 0.3) * dpr,
         a: Math.random() * 6, s: Math.random() * 0.015 + 0.004,
       }))
-      const n = Math.max(42, Math.min(90, Math.round((innerWidth * innerHeight) / 16000)))
-      nodos = Array.from({ length: n }, () => ({
-        x: Math.random() * w, y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.35 * dpr, vy: (Math.random() - 0.5) * 0.35 * dpr,
-        r: (Math.random() * 1.4 + 1.1) * dpr, oro: Math.random() < 0.18, f: Math.random() * 6,
-      }))
     }
-    const chispas = Array.from({ length: 14 }, () => ({ x: Math.random() * innerWidth * dpr, y: Math.random() * innerHeight * dpr, v: (Math.random() * 0.4 + 0.15) * dpr, r: (Math.random() * 1.6 + 0.8) * dpr, f: Math.random() * 6 }))
-    const D = (innerWidth < 700 ? 125 : 150) * dpr, DM = 200 * dpr
-    const draw = () => {
+    const lanzar = () => {
+      const x = w * (0.1 + Math.random() * 0.8)
+      cohetes.push({ x, y: h + 10, vx: (Math.random() - 0.5) * 0.6 * dpr, vy: -(Math.random() * 2.5 + 8) * dpr * Math.min(1, h / (900 * dpr)) ** 0.5, alto: h * (0.12 + Math.random() * 0.35), color: COLORES[Math.floor(Math.random() * 4)] })
+    }
+    const explotar = k => {
+      const n = 60 + Math.floor(Math.random() * 40), v0 = (Math.random() * 2 + 3.6) * dpr
+      const color2 = Math.random() < 0.5 ? k.color : COLORES[Math.floor(Math.random() * 5)]
+      flashes.push({ x: k.x, y: k.y, vida: 1, color: k.color })
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2 + Math.random() * 0.2, v = v0 * (0.55 + Math.random() * 0.45)
+        chispasF.push({ x: k.x, y: k.y, px: k.x, py: k.y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, vida: 1, dec: 0.007 + Math.random() * 0.006, color: i % 3 ? k.color : color2 })
+      }
+    }
+    const chispas = Array.from({ length: 18 }, () => ({ x: Math.random() * innerWidth * dpr, y: Math.random() * innerHeight * dpr, v: (Math.random() * 0.4 + 0.15) * dpr, r: (Math.random() * 1.6 + 0.8) * dpr, f: Math.random() * 6 }))
+    let ultimo = performance.now()
+    const draw = now => {
+      const dt = Math.min(50, (now || ultimo) - ultimo); ultimo = now || ultimo
       ctx.clearRect(0, 0, w, h)
       for (const s of stars) {
         s.a += s.s
-        ctx.globalAlpha = 0.25 + Math.abs(Math.sin(s.a)) * 0.5
+        ctx.globalAlpha = 0.35 + Math.abs(Math.sin(s.a)) * 0.6
         ctx.fillStyle = '#dbeafe'
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill()
-      }
-      for (const n of nodos) {
-        n.x += n.vx; n.y += n.vy; n.f += 0.02
-        if (n.x < 0 || n.x > w) n.vx *= -1
-        if (n.y < 0 || n.y > h) n.vy *= -1
-        const dx = mouse.x - n.x, dy = mouse.y - n.y, dm = Math.hypot(dx, dy)
-        if (dm < DM && dm > 1) { n.x += dx / dm * 0.25 * dpr; n.y += dy / dm * 0.25 * dpr }
-      }
-      ctx.lineWidth = 1 * dpr
-      for (let i = 0; i < nodos.length; i++) {
-        const a = nodos[i]
-        for (let j = i + 1; j < nodos.length; j++) {
-          const b = nodos[j], d = Math.hypot(a.x - b.x, a.y - b.y)
-          if (d < D) {
-            ctx.globalAlpha = (1 - d / D) * 0.45
-            ctx.strokeStyle = a.oro && b.oro ? '#e0a93a' : '#5aaefc'
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke()
-          }
-        }
-        const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y)
-        if (dm < DM) {
-          ctx.globalAlpha = (1 - dm / DM) * 0.8
-          ctx.strokeStyle = '#7cc4ff'
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke()
-        }
-      }
-      for (const n of nodos) {
-        const pulso = 0.6 + Math.abs(Math.sin(n.f)) * 0.4
-        ctx.globalAlpha = 0.18 * pulso
-        ctx.fillStyle = n.oro ? '#ffd27a' : '#5aaefc'
-        ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 3.2, 0, 7); ctx.fill()
-        ctx.globalAlpha = 0.95
-        ctx.fillStyle = n.oro ? '#ffd27a' : '#cfe7ff'
-        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7); ctx.fill()
       }
       for (const c of chispas) {
         c.y += c.v; c.f += 0.03; c.x += Math.sin(c.f) * 0.3 * dpr
@@ -148,18 +124,42 @@ function Stars() {
         ctx.fillStyle = '#ffd27a'
         ctx.beginPath(); ctx.moveTo(c.x, c.y - c.r * 2.2); ctx.lineTo(c.x + c.r * 0.6, c.y); ctx.lineTo(c.x, c.y + c.r * 2.2); ctx.lineTo(c.x - c.r * 0.6, c.y); ctx.closePath(); ctx.fill()
       }
+      if (!still) {
+        proximo -= dt
+        if (proximo <= 0) { lanzar(); if (Math.random() < 0.5) lanzar(); proximo = 900 + Math.random() * 1300 }
+        ctx.lineCap = 'round'
+        for (let i = cohetes.length - 1; i >= 0; i--) {
+          const k = cohetes[i]
+          k.x += k.vx; k.y += k.vy; k.vy += 0.06 * dpr
+          ctx.globalAlpha = 0.9; ctx.strokeStyle = k.color; ctx.lineWidth = 2 * dpr
+          ctx.beginPath(); ctx.moveTo(k.x, k.y); ctx.lineTo(k.x - k.vx * 3, k.y - k.vy * 3); ctx.stroke()
+          if (k.y <= k.alto || k.vy >= -1 * dpr) { explotar(k); cohetes.splice(i, 1) }
+        }
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          const f = flashes[i]; f.vida -= 0.05
+          if (f.vida <= 0) { flashes.splice(i, 1); continue }
+          const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 90 * dpr)
+          g.addColorStop(0, f.color); g.addColorStop(1, 'rgba(0,0,0,0)')
+          ctx.globalAlpha = f.vida * 0.35; ctx.fillStyle = g
+          ctx.beginPath(); ctx.arc(f.x, f.y, 90 * dpr, 0, 7); ctx.fill()
+        }
+        for (let i = chispasF.length - 1; i >= 0; i--) {
+          const p = chispasF[i]
+          p.px = p.x; p.py = p.y
+          p.x += p.vx; p.y += p.vy; p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.035 * dpr; p.vida -= p.dec
+          if (p.vida <= 0) { chispasF.splice(i, 1); continue }
+          ctx.globalAlpha = Math.max(0, p.vida) * 0.85
+          ctx.strokeStyle = p.color; ctx.lineWidth = 2 * dpr
+          ctx.beginPath(); ctx.moveTo(p.px - p.vx * 2, p.py - p.vy * 2); ctx.lineTo(p.x, p.y); ctx.stroke()
+        }
+      }
       ctx.globalAlpha = 1
       if (!still) raf = requestAnimationFrame(draw)
     }
     size(); draw()
     const onR = () => { size(); if (still) draw() }
-    const onM = e => { mouse.x = e.clientX * dpr; mouse.y = e.clientY * dpr }
-    const onL = () => { mouse.x = mouse.y = -9999 }
     addEventListener('resize', onR)
-    addEventListener('pointermove', onM, { passive: true })
-    addEventListener('pointerdown', onM, { passive: true })
-    document.addEventListener('pointerleave', onL)
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onR); removeEventListener('pointermove', onM); removeEventListener('pointerdown', onM); document.removeEventListener('pointerleave', onL) }
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onR) }
   }, [])
   return <canvas className="stars" ref={ref} aria-hidden="true" />
 }
