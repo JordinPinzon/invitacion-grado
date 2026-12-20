@@ -3,7 +3,7 @@ import { CONFIG, horaTexto, fechaFiesta } from './config.js'
 import { useNow, useReveal, useCountUp, reducedMotion } from './hooks.js'
 import { CapArt, LogoMark, Icon } from './Art.jsx'
 import Admin from './Admin.jsx'
-import Tarjeta from './Tarjeta.jsx'
+import Tarjeta, { CardOnly } from './Tarjeta.jsx'
 
 const PERSONAS = (() => { try { return Math.min(30, Math.max(1, parseInt(new URLSearchParams(location.search).get('n'), 10) || 1)) } catch { return 1 } })()
 const GRUPO = (() => { try { return new URLSearchParams(location.search).get('g') || '' } catch { return '' } })()
@@ -200,7 +200,7 @@ function Hero({ guest, personas = 1, grupo = '', go: goView }) {
             <li>{CONFIG.lugar}</li>
           </ul>
         </div>
-        <div className="hero-art"><CapArt className="cap-art" /></div>
+        <div className="hero-art combo"><CardOnly guest={guest} className="hero-card" /><CapArt className="cap-art over" /></div>
       </div>
       <div className="hero-ctrl">
         <div className="bars">

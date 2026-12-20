@@ -22,11 +22,9 @@ function Gear({ x, y, r, teeth = 12, color, hole = '#0a1a33', spin = 'cw', dur =
 const GOLD = 'url(#tjGold)'
 const BLUE = 'url(#tjBlue)'
 
-export default function Tarjeta({ guest }) {
+export function CardOnly({ guest, className = '' }) {
   return (
-    <section id="tarjeta" className="section">
-      <div className="wrap tj-wrap">
-        <div className="tj-card" role="img" aria-label="Tarjeta de invitación a la celebración de grado">
+        <div className={`tj-card ${className}`} role="img" aria-label="Tarjeta de invitación a la celebración de grado">
           <svg className="tj-bg" viewBox="0 0 500 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
               <linearGradient id="tjGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe08a" /><stop offset=".5" stopColor="#e0a93a" /><stop offset="1" stopColor="#a8741c" /></linearGradient>
@@ -95,6 +93,14 @@ export default function Tarjeta({ guest }) {
             <p className="tj-foot">¡Te espero!</p>
           </div>
         </div>
+  )
+}
+
+export default function Tarjeta({ guest }) {
+  return (
+    <section id="tarjeta" className="section">
+      <div className="wrap tj-wrap">
+        <CardOnly guest={guest} />
         <p className="hint tj-hint">Diseño de tarjeta de prueba. Dime si la quieres como pestaña de la invitación, como portada o como imagen para enviar.</p>
       </div>
     </section>
