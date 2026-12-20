@@ -122,7 +122,6 @@ export default function Admin() {
               <div className="greet-prev">
                 <span className="greet-chip">Así se verá</span>
                 <p><AnimName name={n || 'María'} key={n} /> te invito a <span className="hl">mi grado</span></p>
-                {personas > 1 && <span className="pers-badge"><Icon.user /> Invitación para {personas} personas</span>}
               </div>
               <div className="actions">
                 <button className="btn primary" type="submit" disabled={!n}><Icon.plus /> Crear invitación</button>

@@ -149,7 +149,7 @@ const textoPara = (grupo, pers) => {
   const t = TEXTO_GRUPO[grupo]
   if (t) return pers > 1 ? t[1] : t[0]
   return pers > 1
-    ? `Ustedes son parte de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es para ${pers} personas y me encantaría verlos a todos.`
+    ? `Ustedes son parte de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es para ustedes y me encantaría verlos a todos.`
     : `Tú eres una de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es solo para ti.`
 }
 const slidesPara = (guest, pers = 1, grupo = '') => guest ? [{ eyebrow: 'Invitación especial', a: '', b: '', name: guest, p: textoPara(grupo, pers), cta: ['Ver detalles', '#detalles'] }, ...BASE_SLIDES] : BASE_SLIDES
@@ -183,7 +183,7 @@ function Hero({ guest, personas = 1, grupo = '', go: goView }) {
       onKeyDown={(e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1) }}>
       <div className="hero-grid">
         <div className="hero-copy" key={i} aria-live="polite">
-          {guest && <p className="greet-chip">Hola, {guest}{personas > 1 ? ` · Invitación para ${personas} personas` : ''}</p>}
+          {guest && <p className="greet-chip">Hola, {guest}</p>}
           <p className="eyebrow">{s.eyebrow}</p>
           {s.name
             ? <h1 className="guest-title"><AnimName name={s.name} /> te invito a <span className="hl">mi grado</span></h1>
