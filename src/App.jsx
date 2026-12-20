@@ -4,13 +4,19 @@ import { useNow, useReveal, useCountUp, reducedMotion } from './hooks.js'
 import { CapArt, LogoMark, Icon } from './Art.jsx'
 import Admin from './Admin.jsx'
 
+const PERSONAS = (() => { try { return Math.min(30, Math.max(1, parseInt(new URLSearchParams(location.search).get('n'), 10) || 1)) } catch { return 1 } })()
 const INVITADO = (() => { try { return (new URLSearchParams(location.search).get('para') || '').trim().slice(0, 40) } catch { return '' } })()
 // Nombre del invitado que aparece letra por letra, con brillo
 export function AnimName({ name }) {
+  let i = 0
+  const palabras = (name + ',').split(' ')
   return (
     <span className="guest-name" aria-label={name + ','}>
-      {[...(name + ',')].map((ch, i) => (
-        <span key={i} className="ch" aria-hidden="true" style={{ animationDelay: `${0.25 + i * 0.07}s` }}>{ch === ' ' ? '\u00a0' : ch}</span>
+      {palabras.map((w, wi) => (
+        <span key={wi} className="word" aria-hidden="true">
+          {[...w].map((ch) => <span key={i} className="ch" style={{ animationDelay: `${0.25 + i++ * 0.07}s` }}>{ch}</span>)}
+          {wi < palabras.length - 1 ? ' ' : null}
+        </span>
       ))}
     </span>
   )
@@ -131,7 +137,7 @@ const BASE_SLIDES = [
   { eyebrow: 'Fecha del evento', a: 'Sábado ', b: '26 de diciembre', p: () => `${horaTexto()} · ${CONFIG.lugar}. Guarda la fecha en tu calendario para no olvidarla.`, cta: ['Agregar al calendario', 'cal'] },
   { eyebrow: 'Ubicación', a: 'Nos vemos en ', b: () => CONFIG.lugar.replace(/^Mi /, 'mi '), p: 'Toca el botón y abre la ubicación exacta en Google Maps para llegar sin perderte.', cta: ['Cómo llegar', 'mapa'] },
 ]
-const slidesPara = (guest) => guest ? [{ eyebrow: 'Invitación especial', a: '', b: '', name: guest, p: `Tú eres una de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es solo para ti.`, cta: ['Ver detalles', '#detalles'] }, ...BASE_SLIDES] : BASE_SLIDES
+const slidesPara = (guest, pers = 1) => guest ? [{ eyebrow: 'Invitación especial', a: '', b: '', name: guest, p: pers > 1 ? `Ustedes son parte de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es para ${pers} personas y me encantaría verlos a todos.` : `Tú eres una de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es solo para ti.`, cta: ['Ver detalles', '#detalles'] }, ...BASE_SLIDES] : BASE_SLIDES
 const DUR = 6500
 
 function calendarUrl() {
@@ -145,8 +151,8 @@ function calendarUrl() {
     + '&location=' + encodeURIComponent(CONFIG.mapa || CONFIG.lugar)
 }
 
-function Hero({ guest, go: goView }) {
-  const SLIDES = slidesPara(guest)
+function Hero({ guest, personas = 1, go: goView }) {
+  const SLIDES = slidesPara(guest, personas)
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const [tick, setTick] = useState(0)
@@ -162,7 +168,7 @@ function Hero({ guest, go: goView }) {
       onKeyDown={(e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1) }}>
       <div className="hero-grid">
         <div className="hero-copy" key={i} aria-live="polite">
-          {guest && <p className="greet-chip">Hola, {guest}</p>}
+          {guest && <p className="greet-chip">Hola, {guest}{personas > 1 ? ` · Invitación para ${personas} personas` : ''}</p>}
           <p className="eyebrow">{s.eyebrow}</p>
           {s.name
             ? <h1 className="guest-title"><AnimName name={s.name} /> te invito a <span className="hl">mi grado</span></h1>
@@ -396,7 +402,7 @@ const VISTAS = SECC.map((x) => x[0])
 const vistaDeHash = () => (VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio')
 
 // La invitación que recibe cada persona. "embedded" = vista previa dentro del administrador
-export function Invitation({ guest, embedded = false }) {
+export function Invitation({ guest, personas = 1, embedded = false }) {
   const [intro, setIntro] = useState(() => {
     if (embedded) return false
     try { return sessionStorage.getItem('intro-vista') !== '1' && !location.hash } catch { return true }
@@ -420,7 +426,7 @@ export function Invitation({ guest, embedded = false }) {
       {intro && <Intro onDone={done} />}
       <Nav view={view} setView={setView} />
       <main className="view" key={view + guest}>
-        {view === 'inicio' && <Hero guest={guest} go={setView} />}
+        {view === 'inicio' && <Hero guest={guest} personas={personas} go={setView} />}
         {view === 'cuenta' && <Countdown />}
         {view === 'detalles' && <Details />}
         {view === 'llegar' && <ComoLlegar />}
@@ -439,7 +445,7 @@ export default function App() {
     <>
       <Stars />
       <div className="glow" aria-hidden="true" />
-      {ES_ADMIN ? <Admin /> : <Invitation guest={INVITADO} />}
+      {ES_ADMIN ? <Admin /> : <Invitation guest={INVITADO} personas={INVITADO ? PERSONAS : 1} />}
     </>
   )
 }
