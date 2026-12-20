@@ -528,11 +528,10 @@ export function Invitation({ guest, personas = 1, grupo = '', embedded = false }
       <Nav view={view} setView={setView} />
       <main className="view" key={view + guest}>
         {view === 'inicio' && <Hero guest={guest} personas={personas} grupo={grupo} go={setView} />}
-        {view === 'cuenta' && <Countdown />}
+        {view === 'cuenta' && <><Countdown /><Marquee /></>}
         {view === 'detalles' && <Details />}
         {view === 'llegar' && <ComoLlegar />}
       </main>
-      <Marquee />
       <NextBar view={view} setView={setView} />
       <Footer />
     </div>
