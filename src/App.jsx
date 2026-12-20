@@ -128,7 +128,7 @@ const SLIDES = [
   { eyebrow: 'Ingeniería de Sistemas', a: 'Lo logré: ya soy ', b: 'ingeniero de sistemas', p: 'Me haría muy feliz que me acompañes a celebrar mi grado. Tu presencia es muy importante para mí y no me imagino esta noche sin ti. Ven a compartir conmigo este momento tan especial, a brindar juntos y a celebrar este logro como se merece. ¡Te espero!', cta: ['Ver detalles', '#detalles'] },
   { eyebrow: 'Estás invitado', a: 'Quiero celebrarlo ', b: 'contigo', p: 'Una noche para compartir en familia y entre amigos, con buena compañía y muchos recuerdos. Me encantaría que estés ahí.', cta: ['Ver la cuenta regresiva', '#cuenta'] },
   { eyebrow: 'Fecha del evento', a: 'Sábado ', b: '26 de diciembre', p: () => `${horaTexto()} · ${CONFIG.lugar}. Guarda la fecha en tu calendario para no olvidarla.`, cta: ['Agregar al calendario', 'cal'] },
-  { eyebrow: 'Ubicación', a: 'Nos vemos en ', b: () => CONFIG.lugar, p: 'Toca el botón y abre la ubicación exacta en Google Maps para llegar sin perderte.', cta: ['Cómo llegar', 'mapa'] },
+  { eyebrow: 'Ubicación', a: 'Nos vemos en ', b: () => CONFIG.lugar.replace(/^Mi /, 'mi '), p: 'Toca el botón y abre la ubicación exacta en Google Maps para llegar sin perderte.', cta: ['Cómo llegar', 'mapa'] },
 ]
 if (INVITADO) SLIDES.unshift({ eyebrow: 'Invitación especial', a: '', b: '', name: INVITADO, p: `Tú eres una de las personas con las que quiero celebrar que ya soy ${CONFIG.titulo.toLowerCase()}. Esta invitación es solo para ti.`, cta: ['Ver detalles', '#detalles'] })
 const DUR = 6500
