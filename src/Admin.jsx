@@ -18,7 +18,7 @@ function guardar(l) { try { localStorage.setItem(KEY, JSON.stringify(l)) } catch
 
 export const enlacePara = (nombre, n = 1, g = '') => CONFIG.urlSitio + '?para=' + encodeURIComponent(nombre.trim()) + (n > 1 ? '&n=' + n : '') + (g ? '&g=' + encodeURIComponent(g) : '')
 export const mensajePara = (nombre, n = 1, g = '') =>
-  `¡Hola ${nombre.trim()}! Te invito a celebrar mi grado como ${CONFIG.titulo} el ${CONFIG.fechaTexto.toLowerCase()} a las ${(CONFIG.hora || 'hora por confirmar').replace(/\.$/, '')}.${n > 1 ? ` La invitación es para ${n} personas.` : ''} Aquí está tu invitación: ${enlacePara(nombre, n, g)}`
+  `¡Hola ${nombre.trim()}! Te invito a celebrar mi grado como ${CONFIG.titulo} el ${CONFIG.fechaTexto.toLowerCase()} a las ${(CONFIG.hora || 'hora por confirmar').replace(/\.$/, '')}.${n > 1 ? ` La invitación es para ${n} personas.` : ''} Aquí está tu invitación: ${enlacePara(nombre, n, g)}\n\nPd.: hay una sorpresa para quien gane los juegos.`
 const waPara = (inv) => `https://wa.me/?text=${encodeURIComponent(mensajePara(inv.nombre, inv.personas, inv.grupo))}`
 const fechaCorta = (iso) => new Date(iso).toLocaleDateString('es', { day: 'numeric', month: 'short' })
 
